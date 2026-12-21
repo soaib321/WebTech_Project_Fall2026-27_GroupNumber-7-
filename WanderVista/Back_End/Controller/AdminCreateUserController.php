@@ -1,132 +1,173 @@
 <?php
-
-session_start();
-if (empty($_SESSION['wandervista_admin']['id'])) {
-    header('Location: AdminLogin.php');
-    exit;
+require_once __DIR__ . '/AdminManageUserController.php';
+[$db,$tabs,$type,$adminId] = adminAccess();
+$editing = isset($_GET['edit']);
+$original = $editing ? accountTarget($db,$type,$_GET['edit'],$adminId) : [];
+$token = accountToken($editing ? 'update' : 'create',$type,$original['id'] ?? 0);
+$listUrl = 'AdminManageUser.php?' . http_build_query([
+    'type'=>$type, 'q'=>is_string($_GET['q'] ?? null) ? $_GET['q'] : '',
+    'page'=>(int)($_GET['page'] ?? 1)
+]);
+$notice = $_SESSION['created'] ?? $_SESSION['wandervista_admin_login_success'] ?? '';
+unset($_SESSION['created'], $_SESSION['wandervista_admin_login_success']);
+// Each field defines its label, control and length, range or allowed choices.
+$contact = [
+    'name'=>['Full name','text',150],
+    'email'=>['Email address','email',254],
+    'phone'=>['Phone number','tel',32]
+];
+if ($type !== 'admins') {
+    $contact['gender'] = ['Gender','select',['Male','Female','Other']];
+    if ($type === 'hotel_managers') {
+        $contact['dob'] = ['Date of birth','date',10];
+    } else {
+        $contact['age'] = ['Age','number',[$type === 'tourists' ? 0 : 18,120]];
+    }
 }
-
-$LoginMessage = $_SESSION['wandervista_admin_login_success'] ?? '';
-unset($_SESSION['wandervista_admin_login_success']);
-
-$errors = [];
-$createdRole = '';
-
-$form = [];
-foreach ([
-    'AccountStatus', 'AssignedRole', 'Confirm', 'HMAddress',
-    'HMHotelName', 'HMLicense', 'HMRooms', 'HMStars', 'NewUserName',
-    'Notes', 'TMExperience', 'TMLicense', 'TMMaxTours', 'TMSpecialization',
-    'TouristBudget', 'TouristDestination', 'TouristMembership', 'TouristStyle',
-    'UserAddress', 'UserDOB', 'UserEmail', 'UserEmergency', 'UserFullName',
-    'UserGender', 'UserNationality', 'UserPhone'
-] as $field) {
-    $value = $_POST[$field] ?? '';
-    $form[$field] = is_string($value) ? trim($value) : '';
+$details = [
+    'tourists'=>['Travel details', [
+        'nationality'=>['Nationality','text',50],
+        'destination'=>['Destination','text',60],
+        'address'=>['Home address','text',65535],
+        'emergency_phone'=>['Emergency phone','tel',32],
+        'interests'=>['Interests','checks',['Adventure','Beach','Mountains','Nature']],
+        'travel_document'=>['Travel document (optional, PDF, JPG or PNG up to 2 MB)','file',0]
+    ]],
+    'tour_managers'=>['Tour assignments', [
+        'manager_id'=>['Manager ID','text',64],
+        'experience'=>['Years of experience','number',[0,120]],
+        'specialty'=>['Tour specialty','text',50],
+        'location'=>['Base location','text',150],
+        'available_days'=>['Available days','checks',['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']]
+    ]],
+    'hotel_managers'=>['Hotel details', [
+        'hotel_name'=>['Hotel name','text',150],
+        'hotel_type'=>['Hotel type','select',['Hotel','Resort','Guest House','Boutique Hotel']],
+        'address'=>['Hotel address','text',65535],
+        'city'=>['City','text',100],
+        'rooms'=>['Number of rooms','number',[1,10000]],
+        'website'=>['Website (optional)','url',65535],
+        'position'=>['Position','select',['General Manager','Assistant Manager','Hotel Manager','Operations Manager']],
+        'experience'=>['Years of experience','number',[0,40]],
+        'license'=>['License (HL123456)','text',30],
+        'business_reg'=>['Business registration (BR123456)','text',30]
+    ]],
+    'admins'=>['Admin access', [
+        'admin_code'=>['Admin ID (ADM-1234)','text',8],
+        'role'=>['Admin role','select',['Super Admin','Tour Operations Admin','Hotel & Booking Admin']]
+    ]]
+];
+$access = ['username'=>['Username','text',15]];
+if ($type !== 'admins') {
+    $access['status'] = ['Account status','select',['Active','Pending','Suspended']];
 }
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+$access['password'] = ['Password','password',72];
+$access['confirm'] = ['Confirm password','password',72];
+[$title,$specific] = $details[$type];
+$sections = ['Contact details'=>$contact, $title=>$specific, 'Sign-in details'=>$access];
+$errors = $values = $data = [];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $values = $original;
+    foreach (['interests','available_days'] as $field) {
+        if (isset($values[$field])) $values[$field] = array_map('trim', explode(',', $values[$field]));
+    }
+    return;
+}
+if (!is_string($_POST['token'] ?? null) || !hash_equals($token, $_POST['token'])) {
+    $errors['form'] = 'The form expired or the upload was too large. Please try again.';
     return;
 }
 
-function adminChoice(string $value, array $choices): bool
-{
-    return in_array($value, $choices, true);
-}
-
-function adminChoices(string $field, array $choices): bool
-{
-    $selected = $_POST[$field] ?? [];
-    return is_array($selected) && $selected
-        && count(array_filter($selected, static function ($value) use ($choices) {
-            return in_array($value, $choices, true);
-        })) === count($selected);
-}
-
-function adminNumberInRange(string $value, int $min, int $max): bool
-{
-    return is_numeric($value) && (float) $value === (float) (int) $value
-        && $value >= $min && $value <= $max;
-}
-
-function adminValidPhone(string $number): bool
-{
-    $digits = preg_replace('/[^0-9]/', '', $number);
-    return preg_match('/\A\+?[0-9\s()-]+\z/', $number)
-        && strlen($digits) >= 7 && strlen($digits) <= 15;
-}
-
-$role = $form['AssignedRole'];
-$password = $_POST['TempPassword'] ?? '';
-$password = is_string($password) ? $password : '';
-$confirmPassword = $_POST['ConfirmTemp'] ?? '';
-$validPassword = strlen($password) >= 8 && strlen($password) <= 72
-        && strpos($password, "\0") === false
-        && preg_match('/[A-Z]/', $password) && preg_match('/[a-z]/', $password)
-        && preg_match('/[0-9]/', $password);
-$dateText = $form['UserDOB'];
-$date = preg_match('~\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z~', $dateText)
-    ? DateTimeImmutable::createFromFormat('!Y-m-d', $dateText) : false;
-$emergency = $form['UserEmergency'];
-
-$checks = [
-    'NameError' => [strlen($form['UserFullName']) >= 2, "Enter the user's full name."],
-    'EmailError' => [filter_var($form['UserEmail'], FILTER_VALIDATE_EMAIL), 'Enter a valid email address.'],
-    'PhoneError' => [adminValidPhone($form['UserPhone']), 'Enter a valid phone number.'],
-    'GenderError' => [adminChoice($form['UserGender'], ['Female', 'Male', 'Other']), 'Select a gender.'],
-    'NationalityError' => [adminChoice($form['UserNationality'], [
-        'Bangladeshi', 'Indian', 'Nepalese', 'Pakistani', 'Sri Lankan', 'American',
-        'British', 'Canadian', 'Australian', 'Other'
-    ]), 'Select a nationality.'],
-    'DOBError' => [$date && $date->format('Y-m-d') === $dateText
-        && $date <= new DateTimeImmutable('today'), 'Enter a valid date of birth that is not in the future.'],
-    'AddressError' => [strlen($form['UserAddress']) >= 5, 'Enter a complete home address.'],
-    'EmergencyError' => [$emergency === '' || adminValidPhone($emergency), 'Enter a valid emergency contact number.'],
-    'RoleError' => [in_array($role, ['Tourist', 'Tour Manager', 'Hotel Manager'], true), 'Select an account type.'],
-    'UserNameError' => [preg_match('/\A[A-Za-z0-9_]{4,15}\z/', $form['NewUserName']), 'Use 4-15 letters, numbers, or underscores.'],
-    'PasswordError' => [$validPassword, 'Use 8+ characters with uppercase, lowercase, and a number, up to 72 bytes.'],
-    'ConfirmError' => [$password !== '' && $password === $confirmPassword, 'Passwords do not match.'],
-    'StatusError' => [adminChoice($form['AccountStatus'], ['Active', 'Pending', 'Suspended']), 'Select an account status.'],
-    'NotesError' => [strlen($form['Notes']) <= 200, 'Keep the account note within 200 bytes.'],
-    'ConfirmBoxError' => [$form['Confirm'] === 'on', 'Confirm that the details are correct.']
-];
-
-switch ($role) {
-    case 'Tourist':
-        $checks += [
-            'TouristDestinationError' => [adminChoice($form['TouristDestination'], ['Beach', 'Hills', 'City', 'Heritage', 'Wildlife']), 'Select a preferred destination.'],
-            'TouristStyleError' => [adminChoice($form['TouristStyle'], ['Solo', 'Family', 'Group']), 'Select a travel style.'],
-            'TouristBudgetError' => [adminChoice($form['TouristBudget'], ['Budget', 'Mid-range', 'Premium']), 'Select a typical travel budget.']
-        ];
-        break;
-    case 'Tour Manager':
-        $checks += [
-            'TMSpecializationError' => [adminChoice($form['TMSpecialization'], ['Adventure', 'Cultural', 'Beach', 'Wildlife']), 'Select a tour specialization.'],
-            'TMExperienceError' => [adminNumberInRange($form['TMExperience'], 0, 50), 'Enter 0 to 50 years of experience.'],
-            'TMLicenseError' => [strlen($form['TMLicense']) >= 4, 'Enter a valid license number.'],
-            'TMLanguageError' => [adminChoices('TMLanguage', ['Bangla', 'English', 'Hindi']), 'Select at least one language.'],
-            'TMMaxToursError' => [adminNumberInRange($form['TMMaxTours'], 1, 20), 'Enter a number from 1 to 20.']
-        ];
-        break;
-    case 'Hotel Manager':
-        $checks += [
-            'HMHotelNameError' => [strlen($form['HMHotelName']) >= 2, 'Enter the hotel name.'],
-            'HMAddressError' => [strlen($form['HMAddress']) >= 5, "Enter the hotel's location."],
-            'HMStarsError' => [adminChoice($form['HMStars'], ['1', '2', '3', '4', '5']), "Select the hotel's rating."],
-            'HMRoomsError' => [adminNumberInRange($form['HMRooms'], 1, 500), 'Enter a room capacity from 1 to 500.'],
-            'HMLicenseError' => [strlen($form['HMLicense']) >= 4, 'Enter a valid license number.'],
-            'HMFacilityError' => [adminChoices('HMFacility', ['WiFi', 'Pool', 'Parking', 'Restaurant', 'Spa']), 'Select at least one facility.']
-        ];
-        break;
-}
-
-foreach ($checks as $errorId => [$valid, $message]) {
-    if (!$valid) {
-        $errors[$errorId] = $message;
+foreach ($contact + $specific + $access as $key => [$label,$control,$rule]) {
+    if ($control === 'file') continue;
+    $raw = $_POST[$key] ?? '';
+    if ($control === 'checks') {
+        $selected = is_array($raw) ? array_values(array_filter($rule, function ($item) use ($raw) {
+            return in_array($item,$raw,true);
+        })) : [];
+        if (!$selected || count($selected) !== count($raw)) $errors[$key] = 'Choose at least one valid option.';
+        $values[$key] = $selected;
+        $data[$key] = implode(', ', $selected);
+        continue;
+    }
+    $v = is_string($raw) ? $raw : '';
+    if ($control !== 'password') $values[$key] = $v = trim($v);
+    $data[$key] = $v;
+    if ($v === '' && $key !== 'website') {
+        $errors[$key] = 'This field is required.';
+    } elseif ($control === 'select') {
+        if (!in_array($v,$rule,true)) $errors[$key] = 'Choose a listed option.';
+    } elseif ($control === 'number') {
+        if (!preg_match('/^[0-9]+$/D',$v) || $v < $rule[0] || $v > $rule[1])
+            $errors[$key] = "Enter a whole number from $rule[0] to $rule[1].";
+    } elseif (strlen($v) > $rule || strpos($v, chr(0)) !== false) {
+        $errors[$key] = "Use up to $rule bytes of valid text.";
     }
 }
+if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
+$patterns = [
+    'phone'=>['/^\+?[0-9]{7,15}$/D','Use 7 to 15 digits with an optional +.'],
+    'username'=>['/^[A-Za-z0-9_]{4,15}$/D','Use 4–15 letters, digits or underscores.'],
+    'password'=>['/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}$/D','Use 8–72 bytes with uppercase, lowercase and a digit.']
+];
+if ($type === 'admins') {
+    $patterns['admin_code'] = ['/^ADM-[0-9]{4}$/D','Use the format ADM-1234.'];
+    $patterns['phone'] = ['/^[0-9]{11}$/D','Enter 11 digits.'];
+}
+if ($type === 'hotel_managers') {
+    $patterns['phone'] = ['/^01[3-9][0-9]{8}$/D','Enter an 11-digit Bangladeshi mobile number.'];
+    $patterns['username'] = ['/^[A-Za-z][A-Za-z0-9_]{3,14}$/D','Use 4–15 characters starting with a letter.'];
+    $patterns['license'] = ['/^HL[0-9]{6}$/D','Use the format HL123456.'];
+    $patterns['business_reg'] = ['/^BR[0-9]{6}$/D','Use the format BR123456.'];
+    $dob = isset($errors['dob']) ? false : DateTimeImmutable::createFromFormat('!Y-m-d', $data['dob'], new DateTimeZone('Asia/Dhaka'));
+    $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Dhaka'));
+    if (!$dob || $dob->format('Y-m-d') !== $data['dob'] || $dob > $today || $dob->diff($today)->y < 18 || $dob->diff($today)->y > 120)
+        $errors['dob'] = 'Enter a birth date for an age of 18–120.';
+    if ($data['website'] !== '' && (!filter_var($data['website'],FILTER_VALIDATE_URL) || !preg_match('~^https?://~i',$data['website'])))
+        $errors['website'] = 'Enter a full HTTP or HTTPS address.';
+    foreach (['name'=>3,'hotel_name'=>2,'address'=>10,'city'=>2] as $key=>$min)
+        if (strlen($data[$key]) < $min) $errors[$key] = "Enter at least $min characters.";
+}
+if ($type === 'tourists') {
+    $patterns['emergency_phone'] = $patterns['phone'];
+    if (ltrim($data['phone'],'+') === ltrim($data['emergency_phone'],'+'))
+        $errors['emergency_phone'] = 'Provide a different emergency number.';
+    $data['document_type'] = $data['travel_document'] = null;
+    $file = $_FILES['travel_document'] ?? [];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2097152 || !is_uploaded_file($file['tmp_name'])) {
+            $errors['travel_document'] = 'Choose a file up to 2 MB.';
+        } else {
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+            if (in_array($mime,['image/jpeg','image/png','application/pdf'],true)) {
+                $data['document_type'] = $mime;
+                $data['travel_document'] = file_get_contents($file['tmp_name']);
+                if ($data['travel_document'] === false) $errors['travel_document'] = 'Upload failed.';
+            } else $errors['travel_document'] = 'Choose a JPG, PNG or PDF.';
+        }
+    }
+}
+foreach ($patterns as $key=>[$pattern,$message])
+    if (!preg_match($pattern,$data[$key])) $errors[$key] = $message;
+if ($data['password'] !== $data['confirm']) $errors['confirm'] = 'Passwords must match.';
+if ($editing && $data['password'] === '' && $data['confirm'] === '') {
+    unset($errors['password'], $errors['confirm']);
+}
+if ($errors) return;
 
-if ($errors) {
-    $errors['ResultError'] = 'Please correct the highlighted fields.';
-} else {
-    $createdRole = $role === 'Tourist' ? 'Traveler' : $role;
+try {
+    if ($editing) {
+        $saved = $db->updateAccount($type, $original['id'], $data);
+        $_SESSION['managed'] = $saved ? 'Updated account for ' . $data['username'] . '.' : 'Account no longer exists.';
+        header('Location: ' . $listUrl, true, 303);
+        exit;
+    }
+    $db->insertAccount($type, $data);
+    $_SESSION['created'] = $tabs[$type] . ' account created for ' . $data['username'] . '.';
+    header('Location: AdminCreateUser.php?type=' . $type, true, 303);
+    exit;
+} catch (Throwable $e) {
+    $errors['form'] = $e->getCode() === 1062
+        ? 'That username, email or unique ID is already registered for this account type.'
+        : 'Account could not be saved. Check the database connection and tables.';
 }
