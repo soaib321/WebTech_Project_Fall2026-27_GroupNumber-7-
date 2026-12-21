@@ -15,10 +15,10 @@
         <img src="../img/logo-mark.svg" alt="WanderVista logo" />
         <h1>WanderVista</h1>
     </header>
-    <nav><a href="../../../index.html">Home</a>
+    <nav aria-label="Admin access">
         <a href="AdminLogin.php">Admin Login</a>
         <a aria-current="page" href="AdminRegistration.php">Admin Registration</a>
-        <a href="AdminCreateUser.php">Create User</a></nav>
+    </nav>
     <main>
         <h2>Admin Registration</h2>
         <p>Set up an administrator account for WanderVista travel operations.</p>
@@ -46,15 +46,6 @@
                             <option value="Hotel &amp; Booking Admin"<?= $Role === 'Hotel & Booking Admin' ? ' selected' : '' ?>>Hotel &amp; Booking Admin</option>
                         </select><p id="RoleError"><?= htmlspecialchars($RoleError) ?></p></td></tr>
                 </table>
-            </fieldset>
-            <fieldset>
-                <legend>Travel operations access</legend>
-                <p class="hint">Access is assigned automatically based on the admin role.</p>
-                <label><input disabled name="permission" type="checkbox" value="TourManagers"<?= in_array('TourManagers', $permissions[$Role] ?? [], true) ? ' checked' : '' ?> /> Tour managers</label><br />
-                <label><input disabled name="permission" type="checkbox" value="HotelManagers"<?= in_array('HotelManagers', $permissions[$Role] ?? [], true) ? ' checked' : '' ?> /> Hotel managers and stays</label><br />
-                <label><input disabled name="permission" type="checkbox" value="Tourists"<?= in_array('Tourists', $permissions[$Role] ?? [], true) ? ' checked' : '' ?> /> Travelers</label><br />
-                <label><input disabled name="permission" type="checkbox" value="Reports"<?= in_array('Reports', $permissions[$Role] ?? [], true) ? ' checked' : '' ?> /> Booking reports</label>
-                <p id="PermissionError"></p>
             </fieldset>
             <fieldset>
                 <legend>Sign-in details</legend>

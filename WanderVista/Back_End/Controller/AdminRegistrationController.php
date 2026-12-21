@@ -1,8 +1,13 @@
 <?php
 
-require_once __DIR__ . '/../Model/AdminDB.php';
+require_once __DIR__ . '/../Model/db.php';
 
 session_start();
+header('Cache-Control: no-store');
+if (!empty($_SESSION['wandervista_admin']['id'])) {
+    header('Location: AdminDashboard.php', true, 303);
+    exit;
+}
 
 function validateAdminName($Name)
 {
@@ -58,11 +63,7 @@ $Name = $AdminID = $Email = $Phone = $Role = $UserName = '';
 $NameError = $AdminIDError = $EmailError = $PhoneError = $RoleError = '';
 $UserNameError = $PasswordError = $ConfirmError = $ResultError = '';
 
-$permissions = [
-    'Super Admin' => ['TourManagers', 'HotelManagers', 'Tourists', 'Reports'],
-    'Tour Operations Admin' => ['TourManagers', 'Tourists'],
-    'Hotel & Booking Admin' => ['HotelManagers', 'Reports']
-];
+$roles = ['Super Admin', 'Tour Operations Admin', 'Hotel & Booking Admin'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $Name = $_POST['AdminName'] ?? '';
@@ -89,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $UserNameError = validateAdminUsername($UserName);
     $PasswordError = validateAdminPassword($Password);
 
-    if (!isset($permissions[$Role])) {
+    if (!in_array($Role,$roles,true)) {
         $RoleError = 'Select an admin role.';
     }
     if ($Password === '' || $Password !== $ConfirmPassword) {

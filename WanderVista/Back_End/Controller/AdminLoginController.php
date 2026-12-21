@@ -1,8 +1,13 @@
 <?php
 
-require_once __DIR__ . '/../Model/AdminDB.php';
+require_once __DIR__ . '/../Model/db.php';
 
 session_start();
+header('Cache-Control: no-store');
+if (!empty($_SESSION['wandervista_admin']['id'])) {
+    header('Location: AdminDashboard.php', true, 303);
+    exit;
+}
 
 function validateLoginUsername($UserName)
 {
@@ -36,11 +41,6 @@ $UserName = $RegisteredUser !== '' ? $RegisteredUser : ($Remember ? $RememberedU
 if ($RegisteredUser !== '' && $RegisteredUser !== $RememberedUser) {
     $Remember = false;
 }
-$LoginMessage = $_SESSION['wandervista_admin_login_success'] ?? '';
-unset($_SESSION['wandervista_admin_login_success']);
-if ($LoginMessage !== '' && $RegisteredUser === '') {
-    $UserName = $_SESSION['wandervista_admin']['username'] ?? $UserName;
-}
 $UsernameError = $PasswordError = $LoginError = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -56,6 +56,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         try {
             $db = new AdminDatabase();
             $User = $db->loginUser($UserName, $Password);
+            if ($User && $User['role'] !== 'Super Admin') {
+                $LoginError = 'This is still under development.';
+                return;
+            }
             if ($User) {
                 session_regenerate_id(true);
                 $_SESSION['wandervista_admin'] = [
@@ -71,7 +75,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'samesite' => 'Lax'
                 ]);
                 $_SESSION['wandervista_admin_login_success'] = 'Login successful.';
-                header('Location: AdminLogin.php', true, 303);
+                header('Location: AdminDashboard.php', true, 303);
                 exit;
             }
             $LoginError = 'Incorrect username or password.';

@@ -69,35 +69,25 @@ class AdminDatabase
         return explode(',', 'name,email,phone,username,' . self::COLUMNS[$table]);
     }
 
-    public function allowedTypes($adminId)
+    public function isSuperAdmin($adminId)
     {
         $stmt = $this->conn->prepare('SELECT role FROM admins WHERE id = ?');
         $stmt->bind_param('i', $adminId);
         $stmt->execute();
         $stmt->bind_result($role);
-        if (!$stmt->fetch()) return [];
-        $permissions = [
-            'Super Admin' => ['tourists','tour_managers','hotel_managers','admins'],
-            'Tour Operations Admin' => ['tourists','tour_managers'],
-            'Hotel & Booking Admin' => ['hotel_managers']
-        ];
-        return $permissions[$role] ?? [];
+        return $stmt->fetch() && $role === 'Super Admin';
     }
 
-    public function hasAdmin()
-    {
-        return $this->conn->query('SELECT id FROM admins LIMIT 1')->num_rows > 0;
-    }
-
-    public function accounts($table, $search, $offset)
+    public function accounts($table, $search, $offset, $filter = '')
     {
         $this->accountColumns($table);
         $state = $table === 'admins' ? 'role' : 'status';
         $sql = "SELECT id,name,username,email,phone,$state AS account_state FROM $table
-                WHERE LOCATE(?,name) OR LOCATE(?,username) OR LOCATE(?,email) OR LOCATE(?,phone)
+                WHERE (LOCATE(?,name) OR LOCATE(?,username) OR LOCATE(?,email) OR LOCATE(?,phone))
+                AND (? = '' OR $state = ?)
                 ORDER BY id DESC LIMIT 11 OFFSET ?";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param('ssssi', $search, $search, $search, $search, $offset);
+        $stmt->bind_param('ssssssi', $search, $search, $search, $search, $filter, $filter, $offset);
         $stmt->execute();
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
@@ -141,6 +131,49 @@ class AdminDatabase
         $this->accountColumns($table);
         $stmt = $this->conn->prepare("DELETE FROM $table WHERE id = ?");
         $stmt->bind_param('i', $id);
+        $stmt->execute();
+        return $stmt->affected_rows === 1;
+    }
+
+    public function summary($table)
+    {
+        $this->accountColumns($table);
+        $field = $table === 'admins' ? 'role' : 'status';
+        $result = $this->conn->query("SELECT $field AS category, COUNT(*) AS total FROM $table GROUP BY $field");
+        return array_column($result->fetch_all(MYSQLI_ASSOC), 'total', 'category');
+    }
+
+    public function document($id)
+    {
+        $stmt = $this->conn->prepare('SELECT travel_document FROM tourists WHERE id = ?');
+        $stmt->bind_param('i',$id);
+        $stmt->execute();
+        $stmt->bind_result($bytes);
+        return $stmt->fetch() ? $bytes : null;
+    }
+
+    public function saveProfile($id, $name, $email, $phone, $password)
+    {
+        // No administrator can change their own permissions through this form.
+        if ($password === '') {
+            $stmt = $this->conn->prepare('UPDATE admins SET name=?, email=?, phone=? WHERE id=?');
+            $stmt->bind_param('sssi',$name,$email,$phone,$id);
+        } else {
+            $hash = password_hash($password,PASSWORD_DEFAULT);
+            $stmt = $this->conn->prepare('UPDATE admins SET name=?, email=?, phone=?, password=? WHERE id=?');
+            $stmt->bind_param('ssssi',$name,$email,$phone,$hash,$id);
+        }
+        $stmt->execute();
+    }
+
+    public function changeStatus($table,$id,$previous,$next)
+    {
+        $this->accountColumns($table);
+        if ($table === 'admins' || !in_array($next,['Pending','Active','Suspended'],true)) {
+            throw new InvalidArgumentException('Invalid account status');
+        }
+        $stmt = $this->conn->prepare("UPDATE $table SET status=? WHERE id=? AND status=?");
+        $stmt->bind_param('sis',$next,$id,$previous);
         $stmt->execute();
         return $stmt->affected_rows === 1;
     }

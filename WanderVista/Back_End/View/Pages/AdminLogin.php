@@ -15,10 +15,10 @@
         <img src="../img/logo-mark.svg" alt="WanderVista logo" />
         <h1>WanderVista</h1>
     </header>
-    <nav><a href="../../../index.html">Home</a>
+    <nav aria-label="Admin access">
         <a aria-current="page" href="AdminLogin.php">Admin Login</a>
         <a href="AdminRegistration.php">Admin Registration</a>
-        <a href="AdminCreateUser.php">Create User</a></nav>
+    </nav>
     <main>
         <h2>Admin Login</h2>
         <p>Sign in to manage WanderVista tours, stays, and traveler accounts.</p>
@@ -43,9 +43,6 @@
                 <p aria-live="polite" id="LoginError"<?= $LoginError !== '' ? '' : ' hidden' ?>><?= htmlspecialchars($LoginError) ?></p>
                 <button type="submit">Login</button>
                 <button type="reset">Clear</button>
-                <?php if ($LoginMessage !== ''): ?>
-                    <p id="LoginSuccess" role="status"><?= htmlspecialchars($LoginMessage) ?></p>
-                <?php endif; ?>
                 <p class="hint">New admin? <a href="AdminRegistration.php">Register here</a></p>
             </fieldset>
         </form>

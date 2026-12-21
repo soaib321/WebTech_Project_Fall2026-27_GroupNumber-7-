@@ -6,10 +6,11 @@ $original = $editing ? accountTarget($db,$type,$_GET['edit'],$adminId) : [];
 $token = accountToken($editing ? 'update' : 'create',$type,$original['id'] ?? 0);
 $listUrl = 'AdminManageUser.php?' . http_build_query([
     'type'=>$type, 'q'=>is_string($_GET['q'] ?? null) ? $_GET['q'] : '',
+    'filter'=>is_string($_GET['filter'] ?? null) ? $_GET['filter'] : '',
     'page'=>(int)($_GET['page'] ?? 1)
 ]);
-$notice = $_SESSION['created'] ?? $_SESSION['wandervista_admin_login_success'] ?? '';
-unset($_SESSION['created'], $_SESSION['wandervista_admin_login_success']);
+$notice = $_SESSION['created'] ?? '';
+unset($_SESSION['created']);
 // Each field defines its label, control and length, range or allowed choices.
 $contact = [
     'name'=>['Full name','text',150],
