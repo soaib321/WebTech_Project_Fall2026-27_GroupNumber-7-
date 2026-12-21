@@ -1,0 +1,36 @@
+@import url("AdminCreateUser.css");
+
+main { max-width: 1000px; }
+main a { color: #075d70; font-weight: bold; }
+.toolbar, .search, .pager {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.toolbar { justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
+.search { flex: 1 1 320px; max-width: 520px; min-width: 0; }
+.search input { min-width: 0; }
+.search button, .confirmation button { margin: 0; }
+.create { padding: 10px 14px; background: #075d70; color: white; text-decoration: none; }
+.create:hover { background: #103b58; }
+table { table-layout: fixed; text-align: left; }
+th, td { padding: 14px 10px; overflow-wrap: anywhere; line-height: 1.45; }
+th { background: #d9e8ed; }
+th:first-child, td:first-child { width: 25%; }
+th:nth-child(2) { width: 35%; }
+td { border-bottom: 1px solid #d9e8ed; vertical-align: middle; }
+tbody tr:hover { background: #f4f9fa; }
+.remove { margin-left: 12px; color: #a22b26; display: inline-block; }
+.pager { justify-content: center; margin-top: 20px; }
+.confirmation { max-width: 560px; margin: auto; overflow-wrap: anywhere; }
+.danger { background: #a22b26; }
+.danger:hover { background: #781e19; }
+.empty { padding: 30px 8px; background: #f0f6f7; }
+@media (max-width: 740px) {
+    thead { position: absolute; clip-path: inset(100%); }
+    table, tbody, tr, td, td:first-child { display: block; width: 100%; }
+    tr { padding: 12px; border: 1px solid #c9d3de; margin-bottom: 12px; }
+    td { padding: 4px 0; border: 0; }
+    td:last-child { padding-top: 12px; }
+    .search { flex-basis: 100%; }
+}
