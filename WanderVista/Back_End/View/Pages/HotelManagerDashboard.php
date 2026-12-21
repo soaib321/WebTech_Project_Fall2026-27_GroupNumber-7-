@@ -1,11 +1,4 @@
-<?php
-session_start();
-if(empty($_SESSION["hotelManagerLoggedIn"]))
-{
-    header("Location: HotelManagerLogin.php");
-    exit();
-}
-?>
+<?php include "../../Controller/HotelManagerDashboardController.php"; ?>
 
 <!DOCTYPE html>
 <html lang="en-US">
@@ -36,7 +29,6 @@ if(empty($_SESSION["hotelManagerLoggedIn"]))
 
         </div>
 
-
         <div class="topnav">
 
             <a href="HotelManagerDashboard.php" class="active">Dashboard</a>
@@ -44,16 +36,19 @@ if(empty($_SESSION["hotelManagerLoggedIn"]))
 
         </div>
 
-
         <div class="welcome">
 
-            <h2>Welcome, <span id="dashboardUserName"><?php echo htmlspecialchars($_SESSION["hotelManagerName"]); ?></span>!</h2>
+            <h2>Welcome, <span id="dashboardUserName"><?php echo htmlspecialchars($ManagerName); ?></span>!</h2>
 
-            <p>Welcome to your WanderVista dashboard.</p>
-            <p>Manage your hotel activities from here.</p>
+            <p><?php echo htmlspecialchars($HotelName); ?></p>
+            <?php if($DashboardError != "") { ?>
+                <p role="alert"><?php echo htmlspecialchars($DashboardError); ?></p>
+            <?php } else { ?>
+                <p>Rooms added: <?php echo $RoomCount; ?> of <?php echo $RoomLimit; ?></p>
+                <p>Bookings excluding cancellations: <?php echo $BookingCount; ?></p>
+            <?php } ?>
 
         </div>
-
 
         <div class="dashboard">
 
@@ -77,7 +72,6 @@ if(empty($_SESSION["hotelManagerLoggedIn"]))
 
                 </tr>
 
-
                 <tr>
 
                     <td>
@@ -98,19 +92,13 @@ if(empty($_SESSION["hotelManagerLoggedIn"]))
 
         </div>
 
-
         <div class="footer">
 
             <h5>WanderVista | Hotel Manager Dashboard</h5>
 
         </div>
 
-
-        <script>
-            
-        </script>
-
-    <form id="logoutForm" method="post" action="HotelManagerLogin.php" style="display:none"><input type="hidden" name="logout" value="1"></form>
+        <form id="logoutForm" method="post" action="HotelManagerLogin.php" style="display:none"><input type="hidden" name="logout" value="1"></form>
     </body>
 
 </html>

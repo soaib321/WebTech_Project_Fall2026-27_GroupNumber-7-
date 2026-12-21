@@ -61,6 +61,22 @@ class HotelManagerDatabase{
         return null;
     }
 
+    public function getManager($id)
+{
+    $sql = "SELECT name, hotel_name, rooms 
+            FROM hotel_managers WHERE id = ?";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+    $manager = $result->fetch_assoc();
+
+    $stmt->close();
+    return $manager;
+}
+
 
 }
 
