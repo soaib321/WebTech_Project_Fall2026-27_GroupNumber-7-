@@ -1,5 +1,5 @@
 <?php
-include "../../Controller/TouristLoginController.php";
+require_once __DIR__ . "/../../Controller/TouristLoginController.php";
 ?>
 <!DOCTYPE html>
 <html lang="en-US">
@@ -18,13 +18,13 @@ include "../../Controller/TouristLoginController.php";
     <div class="container">
 
         <header class="top">
-            <a class="brand" href="../../index.html">
+            <a class="brand" href="../../../index.html">
                 <img src="../img/wandervista-logo.png" alt="WanderVista Logo">
                 <span>WanderVista</span>
             </a>
 
             <nav class="topnav">
-                <a href="../../index.html">Home</a>
+                <a href="../../../index.html">Home</a>
             </nav>
         </header>
 
@@ -123,6 +123,5 @@ include "../../Controller/TouristLoginController.php";
         </footer>
 
     </div>
-
 </body>
 </html>
