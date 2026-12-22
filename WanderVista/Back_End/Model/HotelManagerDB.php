@@ -34,6 +34,42 @@ class HotelManagerDatabase{
         return $exist;
     }
 
+    public function phoneExist($Phone)
+    {
+        $sql = "SELECT id FROM hotel_managers WHERE phone = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $Phone);
+        $stmt->execute();
+        $stmt->store_result();
+        $exist = $stmt->num_rows > 0;
+        $stmt->close();
+        return $exist;
+    }
+
+    public function licenseExist($License)
+    {
+        $sql = "SELECT id FROM hotel_managers WHERE license = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $License);
+        $stmt->execute();
+        $stmt->store_result();
+        $exist = $stmt->num_rows > 0;
+        $stmt->close();
+        return $exist;
+    }
+
+    public function businessRegExist($BusinessReg)
+    {
+        $sql = "SELECT id FROM hotel_managers WHERE business_reg = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $BusinessReg);
+        $stmt->execute();
+        $stmt->store_result();
+        $exist = $stmt->num_rows > 0;
+        $stmt->close();
+        return $exist;
+    }
+
     public function createuser($Name, $Email, $Phone, $Gender, $DOB, $HotelName, $HotelType, $Address, $City, $Rooms, $Website, $Position, $Experience, $License, $BusinessReg, $UserName, $Password)
     {
         $hashpassword = password_hash($Password, PASSWORD_DEFAULT);
