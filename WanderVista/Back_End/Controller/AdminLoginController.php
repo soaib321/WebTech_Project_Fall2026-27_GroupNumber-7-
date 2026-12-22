@@ -3,8 +3,20 @@
 require_once __DIR__ . '/../Model/db.php';
 
 session_start();
+
+// Check the browser's form address before changing data.
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SERVER['HTTP_ORIGIN'])) {
+    $site = 'http://' . $_SERVER['HTTP_HOST'];
+    if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
+        $site = 'https://' . $_SERVER['HTTP_HOST'];
+    }
+    if ($_SERVER['HTTP_ORIGIN'] != $site) {
+        exit('Please submit this form from WanderVista.');
+    }
+}
+
 header('Cache-Control: no-store');
-if (!empty($_SESSION['wandervista_admin']['id'])) {
+if (!empty($_SESSION['wandervista_admin_id'])) {
     header('Location: AdminDashboard.php', true, 303);
     exit;
 }
@@ -60,34 +72,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $PasswordError = validateLoginPassword($Password);
 
     if ($UsernameError === '' && $PasswordError === '') {
-        try {
-            $db = new AdminDatabase();
-            $User = $db->loginUser($UserName, $Password);
-            if ($User && $User['role'] !== 'Super Admin') {
-                $LoginError = 'This is still under development.';
-                return;
-            }
-            if ($User) {
-                session_regenerate_id(true);
-                $_SESSION['wandervista_admin'] = [
-                    'id' => $User['id'],
-                    'username' => $User['username'],
-                    'role' => $User['role']
-                ];
-                setcookie('wandervista_admin_remember_user', $Remember ? $UserName : '', [
-                    'expires' => time() + ($Remember ? 86400 : -86400),
-                    'path' => '/',
-                    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-                    'httponly' => true,
-                    'samesite' => 'Lax'
-                ]);
-                $_SESSION['wandervista_admin_login_success'] = 'Login successful.';
-                header('Location: AdminDashboard.php', true, 303);
-                exit;
-            }
-            $LoginError = 'Incorrect username or password.';
-        } catch (Throwable $exception) {
-            $LoginError = 'Login is unavailable. Please try again.';
+        $db = new AdminDatabase();
+        $User = $db->loginUser($UserName, $Password);
+        if ($User && $User['role'] !== 'Super Admin') {
+            $LoginError = 'This is still under development.';
+            return;
         }
+        if ($User) {
+            session_regenerate_id(true);
+            $_SESSION['wandervista_admin_id'] = $User['id'];
+            $_SESSION['wandervista_admin_name'] = $UserName;
+            if ($Remember) {
+                setcookie('wandervista_admin_remember_user', $UserName, time() + 86400, '/');
+            } else {
+                setcookie('wandervista_admin_remember_user', '', time() - 86400, '/');
+            }
+            $_SESSION['wandervista_admin_login_success'] = 'Login successful.';
+            header('Location: AdminDashboard.php', true, 303);
+            exit;
+        }
+        $LoginError = 'Incorrect username or password.';
     }
 }

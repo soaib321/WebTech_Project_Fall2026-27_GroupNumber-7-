@@ -9,8 +9,9 @@ class AdminDatabase
 
     public function __construct()
     {
-        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        mysqli_report(MYSQLI_REPORT_OFF);
         $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
+        if ($this->conn->connect_error) die("Database connection failed.");
         $this->conn->set_charset("utf8mb4");
     }
 
@@ -25,7 +26,7 @@ class AdminDatabase
     private function checkTable($table)
     {
         if (!in_array($table, ['admins','tourists','tour_managers','hotel_managers'], true)) {
-            throw new InvalidArgumentException('Unknown account type');
+            exit('Unknown account type');
         }
     }
 
@@ -33,8 +34,9 @@ class AdminDatabase
     {
         $sql = "SELECT id, username, role, password FROM admins WHERE username = ?";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("s", $username);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $result = $stmt->get_result();
         $user = $result->fetch_assoc();
         $stmt->close();
@@ -52,8 +54,9 @@ class AdminDatabase
         $this->checkTable($type);
         $sql = "SELECT id FROM $type WHERE username = ? AND id <> ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("si", $username, $excludeId);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->store_result();
         return $stmt->num_rows > 0;
     }
@@ -63,8 +66,9 @@ class AdminDatabase
         $this->checkTable($type);
         $sql = "SELECT id FROM $type WHERE email = ? AND id <> ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("si", $email, $excludeId);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->store_result();
         return $stmt->num_rows > 0;
     }
@@ -73,8 +77,9 @@ class AdminDatabase
     {
         $sql = "SELECT id FROM admins WHERE admin_code = ? AND id <> ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("si", $admin_code, $excludeId);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->store_result();
         return $stmt->num_rows > 0;
     }
@@ -83,8 +88,9 @@ class AdminDatabase
     {
         $sql = "SELECT id FROM tour_managers WHERE manager_id = ? AND id <> ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("si", $manager_id, $excludeId);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->store_result();
         return $stmt->num_rows > 0;
     }
@@ -92,8 +98,9 @@ class AdminDatabase
     public function userExist($code, $email, $username)
     {
         $stmt = $this->conn->prepare('SELECT id FROM admins WHERE admin_code = ? OR email = ? OR username = ?');
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('sss', $code, $email, $username);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->store_result();
         return $stmt->num_rows > 0;
     }
@@ -104,6 +111,7 @@ class AdminDatabase
         $sql = "INSERT INTO admins (admin_code, name, email, phone, role, username, password)
                 VALUES (?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param("sssssss", $admin_code, $name, $email, $phone, $role, $username, $hash);
         $success = $stmt->execute();
         $stmt->close();
@@ -118,6 +126,7 @@ class AdminDatabase
                     admin_code, role
                     FROM admins WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("i",
                     $id);
         } elseif ($table === 'tourists') {
@@ -127,6 +136,7 @@ class AdminDatabase
                     document_type
                     FROM tourists WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("i",
                     $id);
         } elseif ($table === 'tour_managers') {
@@ -135,6 +145,7 @@ class AdminDatabase
                     experience, specialty, location, available_days
                     FROM tour_managers WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("i",
                     $id);
         } elseif ($table === 'hotel_managers') {
@@ -145,10 +156,11 @@ class AdminDatabase
                     business_reg
                     FROM hotel_managers WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("i",
                     $id);
         }
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $result = $stmt->get_result();
         return $result->fetch_assoc();
     }
@@ -162,6 +174,7 @@ class AdminDatabase
                     password, admin_code, role)
                     VALUES (?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssss",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['admin_code'], $data['role']);
@@ -172,6 +185,7 @@ class AdminDatabase
                     emergency_phone, document_type, travel_document)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssssssssssss",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['age'],
@@ -184,6 +198,7 @@ class AdminDatabase
                     available_days)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssssssssss",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['age'],
@@ -197,6 +212,7 @@ class AdminDatabase
                     license, business_reg)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("ssssssssssssssssss",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['dob'],
@@ -204,7 +220,7 @@ class AdminDatabase
                     $data['rooms'], $data['website'], $data['position'], $data['experience'],
                     $data['license'], $data['business_reg']);
         }
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         return $stmt->affected_rows === 1;
     }
 
@@ -216,51 +232,134 @@ class AdminDatabase
         if ($data['password'] !== '') {
             $hash = password_hash($data['password'], PASSWORD_DEFAULT);
         }
-        // COALESCE uses the old column value when the new value is NULL.
-        if ($table === 'admins') {
+        if ($table == 'admins' && $hash === null) {
             $sql = "UPDATE admins SET
                     name = ?, email = ?, phone = ?, username = ?,
-                    password = COALESCE(?, password), admin_code = ?, role = ?
+                    admin_code = ?, role = ?
                     WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("ssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $data['admin_code'], $data['role'], $id);
+        } elseif ($table == 'admins') {
+            $sql = "UPDATE admins SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    password = ?, admin_code = ?, role = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssssi",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['admin_code'], $data['role'], $id);
-        } elseif ($table === 'tourists') {
+        } elseif ($table == 'tourists' && $hash === null && $data['travel_document'] === null) {
             $sql = "UPDATE tourists SET
                     name = ?, email = ?, phone = ?, username = ?,
-                    password = COALESCE(?, password), gender = ?, status = ?, age = ?,
-                    destination = ?, address = ?, nationality = ?, interests = ?,
-                    emergency_phone = ?, document_type = COALESCE(?, document_type), travel_document = COALESCE(?, travel_document)
+                    gender = ?, status = ?, age = ?, destination = ?,
+                    address = ?, nationality = ?, interests = ?, emergency_phone = ?
                     WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("ssssssssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $data['gender'], $data['status'], $data['age'], $data['destination'],
+                    $data['address'], $data['nationality'], $data['interests'], $data['emergency_phone'],
+                    $id);
+        } elseif ($table == 'tourists' && $hash === null) {
+            $sql = "UPDATE tourists SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    gender = ?, status = ?, age = ?, destination = ?,
+                    address = ?, nationality = ?, interests = ?, emergency_phone = ?,
+                    document_type = ?, travel_document = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("ssssssssssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $data['gender'], $data['status'], $data['age'], $data['destination'],
+                    $data['address'], $data['nationality'], $data['interests'], $data['emergency_phone'],
+                    $data['document_type'], $data['travel_document'], $id);
+        } elseif ($table == 'tourists' && $data['travel_document'] === null) {
+            $sql = "UPDATE tourists SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    password = ?, gender = ?, status = ?, age = ?,
+                    destination = ?, address = ?, nationality = ?, interests = ?,
+                    emergency_phone = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("sssssssssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $hash, $data['gender'], $data['status'], $data['age'],
+                    $data['destination'], $data['address'], $data['nationality'], $data['interests'],
+                    $data['emergency_phone'], $id);
+        } elseif ($table == 'tourists') {
+            $sql = "UPDATE tourists SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    password = ?, gender = ?, status = ?, age = ?,
+                    destination = ?, address = ?, nationality = ?, interests = ?,
+                    emergency_phone = ?, document_type = ?, travel_document = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssssssssssssi",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['age'],
                     $data['destination'], $data['address'], $data['nationality'], $data['interests'],
                     $data['emergency_phone'], $data['document_type'], $data['travel_document'], $id);
-        } elseif ($table === 'tour_managers') {
+        } elseif ($table == 'tour_managers' && $hash === null) {
             $sql = "UPDATE tour_managers SET
                     name = ?, email = ?, phone = ?, username = ?,
-                    password = COALESCE(?, password), gender = ?, status = ?, age = ?,
+                    gender = ?, status = ?, age = ?, manager_id = ?,
+                    experience = ?, specialty = ?, location = ?, available_days = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("ssssssssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $data['gender'], $data['status'], $data['age'], $data['manager_id'],
+                    $data['experience'], $data['specialty'], $data['location'], $data['available_days'],
+                    $id);
+        } elseif ($table == 'tour_managers') {
+            $sql = "UPDATE tour_managers SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    password = ?, gender = ?, status = ?, age = ?,
                     manager_id = ?, experience = ?, specialty = ?, location = ?,
                     available_days = ?
                     WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("sssssssssssssi",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['age'],
                     $data['manager_id'], $data['experience'], $data['specialty'], $data['location'],
                     $data['available_days'], $id);
-        } elseif ($table === 'hotel_managers') {
+        } elseif ($table == 'hotel_managers' && $hash === null) {
             $sql = "UPDATE hotel_managers SET
                     name = ?, email = ?, phone = ?, username = ?,
-                    password = COALESCE(?, password), gender = ?, status = ?, dob = ?,
+                    gender = ?, status = ?, dob = ?, hotel_name = ?,
+                    hotel_type = ?, address = ?, city = ?, rooms = ?,
+                    website = ?, position = ?, experience = ?, license = ?,
+                    business_reg = ?
+                    WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
+            $stmt->bind_param("sssssssssssssssssi",
+                    $data['name'], $data['email'], $data['phone'], $data['username'],
+                    $data['gender'], $data['status'], $data['dob'], $data['hotel_name'],
+                    $data['hotel_type'], $data['address'], $data['city'], $data['rooms'],
+                    $data['website'], $data['position'], $data['experience'], $data['license'],
+                    $data['business_reg'], $id);
+        } elseif ($table == 'hotel_managers') {
+            $sql = "UPDATE hotel_managers SET
+                    name = ?, email = ?, phone = ?, username = ?,
+                    password = ?, gender = ?, status = ?, dob = ?,
                     hotel_name = ?, hotel_type = ?, address = ?, city = ?,
                     rooms = ?, website = ?, position = ?, experience = ?,
                     license = ?, business_reg = ?
                     WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param("ssssssssssssssssssi",
                     $data['name'], $data['email'], $data['phone'], $data['username'],
                     $hash, $data['gender'], $data['status'], $data['dob'],
@@ -268,7 +367,7 @@ class AdminDatabase
                     $data['rooms'], $data['website'], $data['position'], $data['experience'],
                     $data['license'], $data['business_reg'], $id);
         }
-        $stmt->execute();
+        if (!$stmt->execute()) return false;
         if ($stmt->affected_rows > 0) return true;
         // MySQL also reports zero when the submitted values did not change.
         return $this->account($table, $id) !== null;
@@ -277,8 +376,9 @@ class AdminDatabase
     public function isSuperAdmin($adminId)
     {
         $stmt = $this->conn->prepare('SELECT role FROM admins WHERE id = ?');
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('i', $adminId);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->bind_result($role);
         return $stmt->fetch() && $role === 'Super Admin';
     }
@@ -292,8 +392,9 @@ class AdminDatabase
                 AND (? = '' OR $state = ?)
                 ORDER BY id DESC LIMIT 11 OFFSET ?";
         $stmt = $this->conn->prepare($sql);
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('ssssssi', $search, $search, $search, $search, $filter, $filter, $offset);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
@@ -301,8 +402,9 @@ class AdminDatabase
     {
         $this->checkTable($table);
         $stmt = $this->conn->prepare("DELETE FROM $table WHERE id = ?");
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('i', $id);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         return $stmt->affected_rows === 1;
     }
 
@@ -311,14 +413,20 @@ class AdminDatabase
         $this->checkTable($table);
         $field = $table === 'admins' ? 'role' : 'status';
         $result = $this->conn->query("SELECT $field AS category, COUNT(*) AS total FROM $table GROUP BY $field");
-        return array_column($result->fetch_all(MYSQLI_ASSOC), 'total', 'category');
+        if (!$result) exit('Could not load counts.');
+        $counts = [];
+        while ($row = $result->fetch_assoc()) {
+            $counts[$row['category']] = $row['total'];
+        }
+        return $counts;
     }
 
     public function document($id)
     {
         $stmt = $this->conn->prepare('SELECT travel_document FROM tourists WHERE id = ?');
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('i',$id);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         $stmt->bind_result($bytes);
         return $stmt->fetch() ? $bytes : null;
     }
@@ -328,24 +436,27 @@ class AdminDatabase
         // No administrator can change their own permissions through this form.
         if ($password === '') {
             $stmt = $this->conn->prepare('UPDATE admins SET name=?, email=?, phone=? WHERE id=?');
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param('sssi',$name,$email,$phone,$id);
         } else {
             $hash = password_hash($password,PASSWORD_DEFAULT);
             $stmt = $this->conn->prepare('UPDATE admins SET name=?, email=?, phone=?, password=? WHERE id=?');
+            if (!$stmt) exit("Check the database tables.");
             $stmt->bind_param('ssssi',$name,$email,$phone,$hash,$id);
         }
-        $stmt->execute();
+        return $stmt->execute();
     }
 
     public function changeStatus($table,$id,$previous,$next)
     {
         $this->checkTable($table);
         if ($table === 'admins' || !in_array($next,['Pending','Active','Suspended'],true)) {
-            throw new InvalidArgumentException('Invalid account status');
+            exit('Invalid account status');
         }
         $stmt = $this->conn->prepare("UPDATE $table SET status=? WHERE id=? AND status=?");
+        if (!$stmt) exit("Check the database tables.");
         $stmt->bind_param('sis',$next,$id,$previous);
-        $stmt->execute();
+        if (!$stmt->execute()) exit("Database operation failed.");
         return $stmt->affected_rows === 1;
     }
 }

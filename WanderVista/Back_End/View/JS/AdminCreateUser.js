@@ -1,15 +1,23 @@
-const password = document.getElementById('password');
-const confirmation = document.getElementById('confirm');
-function checkPasswords() {
-    confirmation.setCustomValidity(confirmation.value === password.value ? '' : 'Passwords must match.');
+function checkPasswords()
+{
+    let password = document.getElementById("password").value;
+    let confirm = document.getElementById("confirm");
+    if (password != confirm.value)
+    {
+        confirm.setCustomValidity("Passwords must match.");
+    }
+    else
+    {
+        confirm.setCustomValidity("");
+    }
 }
-password.addEventListener('input', checkPasswords);
-confirmation.addEventListener('input', checkPasswords);
 
-const documentInput = document.getElementById('travel_document');
-if (documentInput) {
-    documentInput.addEventListener('change', function () {
-        const file = this.files[0];
-        this.setCustomValidity(file && file.size > 2097152 ? 'Choose a file up to 2 MB.' : '');
-    });
+function checkDocument()
+{
+    let input = document.getElementById("travel_document");
+    input.setCustomValidity("");
+    if (input.files.length > 0 && input.files[0].size > 2097152)
+    {
+        input.setCustomValidity("Choose a file up to 2 MB.");
+    }
 }

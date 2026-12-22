@@ -15,11 +15,11 @@ function validateProfile()
     password.setCustomValidity("");
     confirm.setCustomValidity("");
 
-    if (name.value.trim() == "" || name.value.trim() == "0" || byteLength(name.value.trim()) > 150)
+    if (name.value.trim() == "" || name.value.trim() == "0" || name.value.trim().length > 150)
     {
-        name.setCustomValidity("Enter your full name using up to 150 bytes.");
+        name.setCustomValidity("Enter your full name using up to 150 characters.");
     }
-    if (byteLength(email.value.trim()) > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))
+    if (email.value.trim().length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))
     {
         email.setCustomValidity("Enter a valid email address.");
     }
@@ -27,7 +27,7 @@ function validateProfile()
     {
         phone.setCustomValidity("Enter exactly 11 digits.");
     }
-    if (current.value == "" || byteLength(current.value) > 72 || current.value.includes("\0"))
+    if (current.value == "" || current.value.length > 72 || current.value.includes("\0"))
     {
         current.setCustomValidity("Enter your current password.");
     }
@@ -35,11 +35,11 @@ function validateProfile()
     // Leave both new password fields blank to keep the current password.
     if (password.value != "")
     {
-        let size = byteLength(password.value);
+        let size = password.value.length;
         if (size < 8 || size > 72 || !/[A-Z]/.test(password.value) ||
             !/[a-z]/.test(password.value) || !/[0-9]/.test(password.value) || /[\0\r\n]/.test(password.value))
         {
-            password.setCustomValidity("Use 8–72 bytes with uppercase, lowercase and a number.");
+            password.setCustomValidity("Use 8–72 characters with uppercase, lowercase and a number.");
         }
     }
     if (password.value != confirm.value)
@@ -48,17 +48,3 @@ function validateProfile()
     }
 }
 
-// PHP counts bytes. A Bangla character can take more than one byte.
-function byteLength(text)
-{
-    return new TextEncoder().encode(text).length;
-}
-
-let profileForm = document.getElementById("profileForm");
-profileForm.oninput = validateProfile;
-profileForm.onchange = validateProfile;
-profileForm.onsubmit = function()
-{
-    validateProfile();
-    return profileForm.reportValidity();
-};

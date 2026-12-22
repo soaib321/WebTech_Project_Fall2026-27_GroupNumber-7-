@@ -1,12 +1,17 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const password = document.getElementById("LoginPassword");
-    const showPassword = document.getElementById("ShowPassword");
-
-    showPassword.addEventListener("change", function () {
-        password.type = showPassword.checked ? "text" : "password";
-    });
-
-    password.form.addEventListener("reset", function () {
+function showPassword()
+{
+    let password = document.getElementById("LoginPassword");
+    if (document.getElementById("ShowPassword").checked)
+    {
+        password.type = "text";
+    }
+    else
+    {
         password.type = "password";
-    });
-});
+    }
+}
+
+function hidePassword()
+{
+    document.getElementById("LoginPassword").type = "password";
+}

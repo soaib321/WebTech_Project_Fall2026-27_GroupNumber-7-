@@ -49,3 +49,6 @@ main .actions a { color: white; font-weight: normal; }
     header img { display: none; }
     fieldset { break-inside: avoid; }
 }
+
+.error { color: #b42318; }
+.success { color: #16703b; }

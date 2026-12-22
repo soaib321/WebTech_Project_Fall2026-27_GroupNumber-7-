@@ -184,3 +184,6 @@ footer {
         margin: 5px;
     }
 }
+
+.error { color: #b42318; }
+.success { color: #16703b; }
