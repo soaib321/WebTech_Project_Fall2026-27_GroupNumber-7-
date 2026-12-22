@@ -238,6 +238,28 @@ if(isset($_POST["checkUser"]))
 
         exit();
     }
+
+if(isset($_POST["checkEmail"]))
+    {
+        $Email = trim($_POST["email"] ?? "");
+        $EmailError = validateEmail($Email);
+
+        if($EmailError == "")
+            {
+                $db = new TouristDatabase();
+
+                if($db->userExist(null, $Email))
+                    {
+                        $EmailError = "Email Already Exists";
+                    }
+            }
+
+        echo $EmailError == ""
+            ? "<span class='success'>Email Available</span>"
+            : $EmailError;
+
+        exit();
+    }    
     
 if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
     {

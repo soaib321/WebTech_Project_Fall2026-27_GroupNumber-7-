@@ -54,7 +54,7 @@ require_once __DIR__ . "/../../Controller/TouristRegistrationController.php";
                     <tr>
                         <td><label for="TouristEmail">Email:</label></td>
                         <td>
-                            <input type="email" id="TouristEmail" name="TouristEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>">
+                            <input type="email" id="TouristEmail" name="TouristEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>" oninput="checkEmail()">
                             <p class="error" id="EmailError"><?php echo $EmailError; ?></p>
                         </td>
                     </tr>
