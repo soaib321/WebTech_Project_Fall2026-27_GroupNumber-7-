@@ -109,7 +109,10 @@ require_once __DIR__ . "/../../Controller/TourManagerRegistrationController.php"
                     <td><input type="password" id="ConfirmPassword" name="ConfirmPassword" placeholder="Confirm Your Password"><p class="error" id="ConfirmError"><?php echo htmlspecialchars($ConfirmError, ENT_QUOTES, 'UTF-8'); ?></p></td></tr>
             </table>
         </fieldset>
-        <p id="ResultText" <?php if($RegistrationSuccess) { echo 'class="validation-success"'; } ?>><?php echo htmlspecialchars($RegistrationMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+        <p id="ResultText" <?php if($RegistrationSuccess) { 
+            echo 'class="validation-success"'; } 
+            ?>><?php echo htmlspecialchars($RegistrationMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+            
         <div class="buttons">
             <input type="submit" value="Register">
             <input type="reset" value="Clear">

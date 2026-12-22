@@ -55,7 +55,9 @@ require_once __DIR__ . "/../../Controller/TourPlanningController.php";
             </table>
         </fieldset>
 
-        <p id="ResultText" <?php if($TourSuccess) { echo 'class="validation-success"'; } ?>><?php echo htmlspecialchars($TourMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+        <p id="ResultText" <?php if($TourSuccess) { 
+            echo 'class="validation-success"'; } 
+            ?>><?php echo htmlspecialchars($TourMessage, ENT_QUOTES, 'UTF-8'); ?></p>
 
         <div class="buttons">
             <input type="submit" value="Submit">
