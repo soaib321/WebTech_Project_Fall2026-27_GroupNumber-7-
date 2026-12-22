@@ -60,11 +60,13 @@
             </fieldset>
 
 
-            <label><input type="checkbox" name="remember" <?php if($Remember) echo "checked"; ?>> Remember Me</label>
-            <p id="ResultText" class="error"><?php echo $Message; ?></p>
+
 
             <input type="submit" id="submit" value="Login">
             <input type="reset" id="reset" value="Reset">
+
+           <label><input type="checkbox" name="remember" <?php if($Remember) echo "checked"; ?>> Remember Me</label>
+            <p id="ResultText" class="error"><?php echo $Message; ?></p>
 
          <p style="text-align: center; margin-top: 15px;color: #13005f; font-size: 20px;">
     Don't have an account?
