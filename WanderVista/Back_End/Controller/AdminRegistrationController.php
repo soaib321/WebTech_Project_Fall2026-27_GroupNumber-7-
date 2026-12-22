@@ -3,8 +3,20 @@
 require_once __DIR__ . '/../Model/db.php';
 
 session_start();
+
+// Check the browser's form address before changing data.
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SERVER['HTTP_ORIGIN'])) {
+    $site = 'http://' . $_SERVER['HTTP_HOST'];
+    if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
+        $site = 'https://' . $_SERVER['HTTP_HOST'];
+    }
+    if ($_SERVER['HTTP_ORIGIN'] != $site) {
+        exit('Please submit this form from WanderVista.');
+    }
+}
+
 header('Cache-Control: no-store');
-if (!empty($_SESSION['wandervista_admin']['id'])) {
+if (!empty($_SESSION['wandervista_admin_id'])) {
     header('Location: AdminDashboard.php', true, 303);
     exit;
 }
@@ -41,11 +53,62 @@ function validateAdminPhone($Phone)
     return '';
 }
 
-require_once __DIR__ . '/AdminUsername.php';
-// AJAX checks finish here. A normal Submit continues below.
-if (isset($_POST['checkUser']) || isset($_POST['checkEmail']) ||
-    isset($_POST['checkAdminID']) || isset($_POST['checkManagerID'])) {
-    checkAdminField('admins');
+function validateAdminUsername($username)
+{
+    if (!preg_match('/\A[A-Za-z0-9_]{4,15}\z/', $username)) {
+        return 'Use 4-15 letters, numbers or underscores.';
+    }
+    return '';
+}
+
+// AJAX runs while typing. Each check sends one message and stops here.
+
+if (isset($_POST['checkUser']))
+{
+    $username = $_POST['username'] ?? '';
+    if (!is_string($username)) exit('Invalid value.');
+    $username = trim($username);
+    $error = validateAdminUsername($username);
+    if ($error !== '') exit($error);
+    $db = new AdminDatabase();
+    if ($db->usernameExists('admins', $username)) {
+        echo 'Username already exists.';
+    } else {
+        echo "<span class='success'>Username available.</span>";
+    }
+    exit;
+}
+
+if (isset($_POST['checkEmail']))
+{
+    $email = $_POST['email'] ?? '';
+    if (!is_string($email)) exit('Invalid value.');
+    $email = trim($email);
+    $error = validateAdminEmail($email);
+    if ($error !== '') exit($error);
+    $db = new AdminDatabase();
+    if ($db->emailExists('admins', $email)) {
+        echo 'Email address already exists.';
+    } else {
+        echo "<span class='success'>Email address available.</span>";
+    }
+    exit;
+}
+
+if (isset($_POST['checkAdminID']))
+{
+    $admin_code = $_POST['admin_code'] ?? '';
+    if (!is_string($admin_code)) exit('Invalid value.');
+    $admin_code = trim($admin_code);
+    $error = validateAdminID($admin_code);
+    if ($error !== '') exit($error);
+    $db = new AdminDatabase();
+    if ($db->adminIDExists($admin_code)) {
+        echo 'Admin ID already exists.';
+    } else {
+        echo "<span class='success'>Admin ID available.</span>";
+    }
+    exit;
 }
 
 function validateAdminPassword($Password)
@@ -99,22 +162,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($NameError === '' && $AdminIDError === '' && $EmailError === '' &&
         $PhoneError === '' && $RoleError === '' && $UserNameError === '' &&
         $PasswordError === '' && $ConfirmError === '') {
-        try {
-            $db = new AdminDatabase();
-            if ($db->userExist($AdminID, $Email, $UserName)) {
-                $ResultError = 'That admin ID, email address or username is already registered.';
-            } else {
-                $db->createUser($AdminID, $Name, $Email, $Phone, $Role, $UserName, $Password);
-                $_SESSION['wandervista_admin_registered_username'] = $UserName;
-                header('Location: AdminLogin.php', true, 303);
-                exit;
+        $db = new AdminDatabase();
+        if ($db->userExist($AdminID, $Email, $UserName)) {
+            $ResultError = 'That admin ID, email address or username is already registered.';
+        } else {
+            if (!$db->createUser($AdminID, $Name, $Email, $Phone, $Role, $UserName, $Password)) {
+                $ResultError = 'Registration failed. Please try again.';
+                return;
             }
-        } catch (mysqli_sql_exception $exception) {
-            $ResultError = $exception->getCode() === 1062
-                ? 'That admin ID, email address or username is already registered.'
-                : 'Registration is unavailable. Please try again.';
-        } catch (Throwable $exception) {
-            $ResultError = 'Registration is unavailable. Please try again.';
+            $_SESSION['wandervista_admin_registered_username'] = $UserName;
+            header('Location: AdminLogin.php', true, 303);
+            exit;
         }
     } else {
         $ResultError = 'Please correct the highlighted fields.';

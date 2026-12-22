@@ -1,17 +1,13 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.querySelector("form");
-
-    if (form) {
-        form.addEventListener("reset", clearAllErrors);
-    }
-});
-
-function clearAllErrors() {
-    const errorMessages = document.querySelectorAll('p[id$="Error"], p[role="status"]');
-
-    for (let i = 0; i < errorMessages.length; i++) {
-        errorMessages[i].innerHTML = "";
-    }
-
+function clearAllErrors()
+{
+    document.getElementById("NameError").innerHTML = "";
+    document.getElementById("admin_codeResponse").innerHTML = "";
+    document.getElementById("emailResponse").innerHTML = "";
+    document.getElementById("PhoneError").innerHTML = "";
+    document.getElementById("RoleError").innerHTML = "";
+    document.getElementById("userresponse").innerHTML = "";
+    document.getElementById("PasswordError").innerHTML = "";
+    document.getElementById("ConfirmError").innerHTML = "";
+    document.getElementById("ResultError").innerHTML = "";
     document.getElementById("ResultError").hidden = true;
 }
