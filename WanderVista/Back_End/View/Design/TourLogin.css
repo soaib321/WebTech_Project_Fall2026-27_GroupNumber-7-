@@ -126,7 +126,6 @@ input[type=reset] {
     padding: 15px;
 }
 
-/* Travel background */
 body {
     background-image: url("../img/tour-background.jpg");
     background-size: cover;
