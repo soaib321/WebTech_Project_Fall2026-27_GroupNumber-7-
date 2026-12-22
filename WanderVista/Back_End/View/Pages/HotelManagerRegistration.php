@@ -15,6 +15,7 @@
 <script src="../JS/main.js" ></script>
 <script src="../JS/validation1.js" ></script>
 <script src="../JS/hotelManager.js"></script>
+<script src="../JS/checkHotelManager.js"></script>
     </head>
 
     <body class="hotelManager">
@@ -52,16 +53,16 @@
                     <tr>
                         <td><label for="ManagerEmail">Email:</label></td>
                         <td>
-                            <input type="email" id="ManagerEmail" name="ManagerEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>">
-                            <p class="error" id="EmailError"><?php echo $EmailError; ?></p>
+                            <input type="email" id="ManagerEmail" oninput="checkEmail()" name="ManagerEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>">
+                            <p class="error" id="EmailError" aria-live="polite"><?php echo $EmailError; ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <td><label for="ManagerPhone">Phone:</label></td>
                         <td>
-                            <input type="tel" id="ManagerPhone" name="ManagerPhone" placeholder="e.g. 01712345678" value="<?php echo htmlspecialchars($Phone); ?>">
-                            <p class="error" id="PhoneError"><?php echo $PhoneError; ?></p>
+                            <input type="tel" id="ManagerPhone" oninput="checkPhone()" name="ManagerPhone" placeholder="e.g. 01712345678" value="<?php echo htmlspecialchars($Phone); ?>">
+                            <p class="error" id="PhoneError" aria-live="polite"><?php echo $PhoneError; ?></p>
                         </td>
                     </tr>
 
@@ -185,16 +186,16 @@
                     <tr>
                         <td><label for="LicenseNo">Hotel License No:</label></td>
                         <td>
-                            <input type="text" id="LicenseNo" name="LicenseNo" placeholder="Enter license number (e.g. HL123456)" value="<?php echo htmlspecialchars($License); ?>">
-                            <p class="error" id="LicenseError"><?php echo $LicenseError; ?></p>
+                            <input type="text" id="LicenseNo" oninput="checkLicense()" name="LicenseNo" placeholder="Enter license number (e.g. HL123456)" value="<?php echo htmlspecialchars($License); ?>">
+                            <p class="error" id="LicenseError" aria-live="polite"><?php echo $LicenseError; ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <td><label for="BusinessRegNo">Business Registration No:</label></td>
                         <td>
-                            <input type="text" id="BusinessRegNo" name="BusinessRegNo" placeholder="Enter registration number (e.g. BR123456)" value="<?php echo htmlspecialchars($BusinessReg); ?>">
-                            <p class="error" id="BusinessRegError"><?php echo $BusinessRegError; ?></p>
+                            <input type="text" id="BusinessRegNo" oninput="checkBusinessReg()" name="BusinessRegNo" placeholder="Enter registration number (e.g. BR123456)" value="<?php echo htmlspecialchars($BusinessReg); ?>">
+                            <p class="error" id="BusinessRegError" aria-live="polite"><?php echo $BusinessRegError; ?></p>
                         </td>
                     </tr>
                 </table>
@@ -208,8 +209,8 @@
                     <tr>
                         <td><label for="UserName">Username:</label></td>
                         <td>
-                            <input type="text" id="UserName" name="UserName" placeholder="4 - 15 characters" value="<?php echo htmlspecialchars($UserName); ?>">
-                            <p class="error" id="UserNameError"><?php echo $UserNameError; ?></p>
+                            <input type="text" id="UserName" oninput="checkUser()" name="UserName" placeholder="4 - 15 characters" value="<?php echo htmlspecialchars($UserName); ?>">
+                            <p class="error" id="UserNameError" aria-live="polite"><?php echo $UserNameError; ?></p>
                         </td>
                     </tr>
 

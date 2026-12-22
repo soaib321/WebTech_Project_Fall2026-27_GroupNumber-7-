@@ -256,6 +256,122 @@ $UserName = $UserNameError = "";
 $Password = $PasswordError = "";
 $ConfirmPassword = $ConfirmError = "";
 
+// Handle live checks before processing a full registration.
+if(isset($_POST["checkUser"]))
+{
+    $UserName = trim($_POST["UserName"] ?? "");
+    $UserNameError = validateUserName($UserName);
+
+    if($UserNameError != "")
+    {
+        echo $UserNameError;
+        exit();
+    }
+
+    $db = new HotelManagerDatabase();
+    if($db->userExist($UserName, ""))
+    {
+        echo "Username already exists";
+    }
+    else
+    {
+        echo "<span style='color:green'>Username available</span>";
+    }
+    exit();
+}
+
+if(isset($_POST["checkEmail"]))
+{
+    $Email = trim($_POST["ManagerEmail"] ?? "");
+    $EmailError = validateEmail($Email);
+
+    if($EmailError != "")
+    {
+        echo $EmailError;
+        exit();
+    }
+
+    $db = new HotelManagerDatabase();
+    if($db->userExist("", $Email))
+    {
+        echo "Email already exists";
+    }
+    else
+    {
+        echo "<span style='color:green'>Email available</span>";
+    }
+    exit();
+}
+
+if(isset($_POST["checkPhone"]))
+{
+    $Phone = trim($_POST["ManagerPhone"] ?? "");
+    $PhoneError = validatePhone($Phone);
+
+    if($PhoneError != "")
+    {
+        echo $PhoneError;
+        exit();
+    }
+
+    $db = new HotelManagerDatabase();
+    if($db->phoneExist($Phone))
+    {
+        echo "Phone number already exists";
+    }
+    else
+    {
+        echo "<span style='color:green'>Phone number available</span>";
+    }
+    exit();
+}
+
+if(isset($_POST["checkLicense"]))
+{
+    $License = trim($_POST["LicenseNo"] ?? "");
+    $LicenseError = validateLicense($License);
+
+    if($LicenseError != "")
+    {
+        echo $LicenseError;
+        exit();
+    }
+
+    $db = new HotelManagerDatabase();
+    if($db->licenseExist($License))
+    {
+        echo "Hotel license number already exists";
+    }
+    else
+    {
+        echo "<span style='color:green'>Hotel license number available</span>";
+    }
+    exit();
+}
+
+if(isset($_POST["checkBusinessReg"]))
+{
+    $BusinessReg = trim($_POST["BusinessRegNo"] ?? "");
+    $BusinessRegError = validateBusinessReg($BusinessReg);
+
+    if($BusinessRegError != "")
+    {
+        echo $BusinessRegError;
+        exit();
+    }
+
+    $db = new HotelManagerDatabase();
+    if($db->businessRegExist($BusinessReg))
+    {
+        echo "Business registration number already exists";
+    }
+    else
+    {
+        echo "<span style='color:green'>Business registration number available</span>";
+    }
+    exit();
+}
+
 if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
 {
     $Name = is_string($_POST["ManagerName"] ?? "") ? trim($_POST["ManagerName"] ?? "") : "";
@@ -315,18 +431,39 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
        $ConfirmError == "")
     {
         $db = new HotelManagerDatabase();
-        if($db->userExist($UserName, $Email))
+        // Check again on submit, even if JavaScript is disabled.
+        if($db->userExist($UserName, ""))
         {
-            $UserNameError = "Username or email already exists";
+            $UserNameError = "Username already exists";
         }
-        else if($db->createuser($Name, $Email, $Phone, $Gender, $DOB, $HotelName, $HotelType, $Address, $City, $Rooms, $Website, $Position, $Experience, $License, $BusinessReg, $UserName, $Password))
+        if($db->userExist("", $Email))
         {
-            header("Location: HotelManagerLogin.php");
-            exit();
+            $EmailError = "Email already exists";
         }
-        else
+        if($db->phoneExist($Phone))
         {
-            $UserNameError = "Registration failed";
+            $PhoneError = "Phone number already exists";
+        }
+        if($db->licenseExist($License))
+        {
+            $LicenseError = "Hotel license number already exists";
+        }
+        if($db->businessRegExist($BusinessReg))
+        {
+            $BusinessRegError = "Business registration number already exists";
+        }
+        if($UserNameError == "" && $EmailError == "" && $PhoneError == "" &&
+           $LicenseError == "" && $BusinessRegError == "")
+        {
+            if($db->createuser($Name, $Email, $Phone, $Gender, $DOB, $HotelName, $HotelType, $Address, $City, $Rooms, $Website, $Position, $Experience, $License, $BusinessReg, $UserName, $Password))
+            {
+                header("Location: HotelManagerLogin.php");
+                exit();
+            }
+            else
+            {
+                $UserNameError = "Registration failed";
+            }
         }
     }
 }
