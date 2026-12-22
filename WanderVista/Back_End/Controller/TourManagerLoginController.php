@@ -4,7 +4,6 @@ require_once __DIR__ . "/../Model/TourManagerDB.php";
 session_start();
 header("Cache-Control: no-store");
 
-// Log out only the Tour Manager, not Admin, Tourist or Hotel Manager.
 if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST" && isset($_POST["logout"]))
 {
     unset($_SESSION["wandervista_tour_manager"]);

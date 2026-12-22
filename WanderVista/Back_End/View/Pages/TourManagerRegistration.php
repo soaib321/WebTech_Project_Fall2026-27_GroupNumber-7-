@@ -28,7 +28,16 @@ require_once __DIR__ . "/../../Controller/TourManagerRegistrationController.php"
 <div class="container">
     <h2>Tour Manager Registration</h2>
     <p>Fill in the form to create your account.</p>
-    <form method="post" action="" onsubmit="registerManager(); if(document.getElementById('ResultText').classList.contains('validation-success')) { let days = document.querySelectorAll('input[name=days]'); for(let i = 0; i < days.length; i++) { days[i].name = 'days[]'; } return true; } return false;" onreset="clearMessages()" novalidate>
+    <form method="post" action="" onsubmit="registerManager(); 
+        if(document.getElementById('ResultText').classList.contains('validation-success')) { 
+        let days = document.querySelectorAll('input[name=days]'); 
+            for(let i = 0; i < days.length; i++) 
+        { 
+            days[i].name = 'days[]'; 
+        } 
+            return true; 
+        } 
+         return false;" onreset="clearMessages()" novalidate>
         <fieldset>
             <legend>Personal Information</legend>
             <table>
@@ -100,7 +109,10 @@ require_once __DIR__ . "/../../Controller/TourManagerRegistrationController.php"
                     <td><input type="password" id="ConfirmPassword" name="ConfirmPassword" placeholder="Confirm Your Password"><p class="error" id="ConfirmError"><?php echo htmlspecialchars($ConfirmError, ENT_QUOTES, 'UTF-8'); ?></p></td></tr>
             </table>
         </fieldset>
-        <p id="ResultText" <?php if($RegistrationSuccess) { echo 'class="validation-success"'; } ?>><?php echo htmlspecialchars($RegistrationMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+        <p id="ResultText" <?php if($RegistrationSuccess) { 
+            echo 'class="validation-success"'; } 
+            ?>><?php echo htmlspecialchars($RegistrationMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+            
         <div class="buttons">
             <input type="submit" value="Register">
             <input type="reset" value="Clear">

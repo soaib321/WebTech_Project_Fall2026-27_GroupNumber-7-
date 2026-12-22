@@ -139,7 +139,6 @@ function validatePassword($Password)
     return "";
 }
 
-// AJAX: called directly by checkTourManager.js, without submitting the registration form.
 if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST" && isset($_POST["checkTourManager"]))
 {
     header("Content-Type: text/plain; charset=UTF-8");
