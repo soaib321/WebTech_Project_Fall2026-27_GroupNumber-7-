@@ -68,10 +68,10 @@
            <label><input type="checkbox" name="remember" <?php if($Remember) echo "checked"; ?>> Remember Me</label>
             <p id="ResultText" class="error"><?php echo $Message; ?></p>
 
-         <p style="text-align: center; margin-top: 15px;color: #13005f; font-size: 20px;">
+         <p style="text-align: center; margin-top: 15px;color: #e1deec; font-size: 20px;">
     Don't have an account?
     <a href="HotelManagerRegistration.php"
-       style="color: #0E7C86; text-decoration: none; font-weight: bold; font-size: 20px;">
+       style="color: #0c677a; text-decoration: none; font-weight: bold; font-size: 20px;">
         Register Here
     </a>
 </p>
