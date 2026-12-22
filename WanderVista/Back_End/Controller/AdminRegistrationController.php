@@ -41,12 +41,11 @@ function validateAdminPhone($Phone)
     return '';
 }
 
-function validateAdminUsername($UserName)
-{
-    if (!preg_match('/\A[A-Za-z0-9_]{4,15}\z/', $UserName)) {
-        return 'Use 4-15 letters, numbers or underscores.';
-    }
-    return '';
+require_once __DIR__ . '/AdminUsername.php';
+// AJAX checks finish here. A normal Submit continues below.
+if (isset($_POST['checkUser']) || isset($_POST['checkEmail']) ||
+    isset($_POST['checkAdminID']) || isset($_POST['checkManagerID'])) {
+    checkAdminField('admins');
 }
 
 function validateAdminPassword($Password)

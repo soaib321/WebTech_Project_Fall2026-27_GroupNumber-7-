@@ -6,9 +6,10 @@ function esc($value)
 
 function adminHeader($page, $tabs, $type, $showTypes = false)
 {
-    $menu = ['Dashboard'=>'Dashboard','Search'=>'Search Users','CreateUser'=>'Create User','ManageUser'=>'Manage Users'];
+    $menu = ['Dashboard'=>'Dashboard','CreateUser'=>'Create User','ManageUser'=>'Manage Users'];
     $menu['Profile'] = 'My Account';
     $script = basename($_SERVER['SCRIPT_NAME']);
+    if ($script === 'AdminUpdateUser.php') $script = 'AdminCreateUser.php';
 ?>
 <!doctype html>
 <html lang="en">
@@ -25,10 +26,10 @@ function adminHeader($page, $tabs, $type, $showTypes = false)
 <header><img src="../img/logo-mark.svg" alt=""><h1>WanderVista</h1></header>
 <nav aria-label="Administration">
     <?php foreach ($menu as $key=>$label): ?>
-    <a href="<?= $key === 'Search' ? 'AdminDashboard.php?search=1' : 'Admin'.$key.'.php' ?><?= in_array($key,['CreateUser','ManageUser']) ? '?type='.$type : '' ?>"
+    <a href="<?= 'Admin'.$key.'.php' ?><?= in_array($key,['CreateUser','ManageUser']) ? '?type='.$type : '' ?>"
        <?= $page === $key ? 'aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
-    <form method="post" action="AdminDashboard.php">
+    <form method="post" action="../../Controller/AdminLogoutController.php">
         <button name="admin_logout" value="<?= esc(accountToken('logout','admins',0)) ?>">Logout</button>
     </form>
 </nav>

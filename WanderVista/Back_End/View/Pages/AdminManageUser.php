@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../../Controller/AdminManageUserController.php';
-extract(manageUsers(), EXTR_SKIP);
 ?>
 <?php require_once __DIR__ . '/AdminLayout.php'; adminHeader('ManageUser', $tabs, $type, !$target); ?>
     <?php if ($error): ?><p role="alert"><?= esc($error) ?></p><?php endif ?>
@@ -81,7 +80,7 @@ extract(manageUsers(), EXTR_SKIP);
                 <?php if ($type === 'admins' && (int)$row['id'] === $adminId): ?>
                     <a href="AdminProfile.php">Your account</a>
                 <?php else: ?>
-                    <a href="AdminCreateUser.php?<?= esc(http_build_query($params + ['edit'=>$row['id']])) ?>">Edit</a>
+                    <a href="AdminUpdateUser.php?<?= esc(http_build_query($params + ['edit'=>$row['id']])) ?>">Edit</a>
                     <a class="remove" href="?<?= esc(http_build_query($params + ['delete'=>$row['id']])) ?>">Delete</a>
                 <?php endif ?>
                 </td>

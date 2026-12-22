@@ -1,5 +1,5 @@
 <?php
-include "../../Controller/TouristRegistrationController.php";
+require_once __DIR__ . "/../../Controller/TouristRegistrationController.php";
 ?>
 <!DOCTYPE html>
 <html lang="en-US">
@@ -8,6 +8,7 @@ include "../../Controller/TouristRegistrationController.php";
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../Design/TouristRegistration.css">
     <script src="../JS/TouristRegistration.js" defer></script>
+    <script src="../JS/checkTouristUser.js" defer></script>
     <title>Tourist Registration | WanderVista</title>
 </head>
 
@@ -15,12 +16,12 @@ include "../../Controller/TouristRegistrationController.php";
     <div class="container">
 
         <header class="top">
-            <a class="brand" href="../../index.html">
+            <a class="brand" href="../../../index.html">
                 <img src="../img/wandervista-logo.png" alt="WanderVista Logo">
                 <span>WanderVista</span>
             </a>
             <nav class="topnav">
-                <a href="../../index.html">Home</a>
+                <a href="../../../index.html">Home</a>
             </nav>
         </header>
 
@@ -53,7 +54,7 @@ include "../../Controller/TouristRegistrationController.php";
                     <tr>
                         <td><label for="TouristEmail">Email:</label></td>
                         <td>
-                            <input type="email" id="TouristEmail" name="TouristEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>">
+                            <input type="email" id="TouristEmail" name="TouristEmail" placeholder="Enter email" value="<?php echo htmlspecialchars($Email); ?>" oninput="checkEmail()">
                             <p class="error" id="EmailError"><?php echo $EmailError; ?></p>
                         </td>
                     </tr>
@@ -70,11 +71,8 @@ include "../../Controller/TouristRegistrationController.php";
                         <td><label>Gender:</label></td>
                         <td>
                             <input type="radio" name="gender" value="Male" <?php if($Gender == "Male") echo "checked"; ?>> Male
-
                             <input type="radio" name="gender" value="Female" <?php if($Gender == "Female") echo "checked"; ?>> Female
-
                             <input type="radio" name="gender" value="Other" <?php if($Gender == "Other") echo "checked"; ?>> Other
-
                             <p class="error" id="GenderError"><?php echo $GenderError; ?></p>
                         </td>
                     </tr>
@@ -84,15 +82,10 @@ include "../../Controller/TouristRegistrationController.php";
                         <td>
                             <select id="Destination" name="Destination">
                                 <option value="">-- Select Preferred Destination --</option>
-
                                 <option value="Cox's Bazar" <?php if($Destination == "Cox's Bazar") echo "selected"; ?>>Cox's Bazar</option>
-
                                 <option value="Sajek" <?php if($Destination == "Sajek") echo "selected"; ?>>Sajek Valley</option>
-
                                 <option value="Sylhet" <?php if($Destination == "Sylhet") echo "selected"; ?>>Sylhet</option>
-
                                 <option value="Bandarban" <?php if($Destination == "Bandarban") echo "selected"; ?>>Bandarban</option>
-
                                 <option value="Saint Martin" <?php if($Destination == "Saint Martin") echo "selected"; ?>>Saint Martin</option>
                             </select>
                             <p class="error" id="DestinationError"><?php echo $DestinationError; ?></p>
@@ -112,13 +105,9 @@ include "../../Controller/TouristRegistrationController.php";
                         <td>
                             <select id="Nationality" name="Nationality">
                                 <option value="">-- Select Nationality --</option>
-
                                 <option value="Bangladesh" <?php if($Nationality == "Bangladesh") echo "selected"; ?>>Bangladesh</option>
-
                                 <option value="USA" <?php if($Nationality == "USA") echo "selected"; ?>>USA</option>
-
                                 <option value="UK" <?php if($Nationality == "UK") echo "selected"; ?>>UK</option>
-
                                 <option value="Canada" <?php if($Nationality == "Canada") echo "selected"; ?>>Canada</option>
                             </select>
                             <p class="error" id="NationalityError"><?php echo $NationalityError; ?></p>
@@ -134,11 +123,8 @@ include "../../Controller/TouristRegistrationController.php";
                         <td><label>Travel Interests:</label></td>
                         <td>
                             <input type="checkbox" name="interest[]" value="Adventure" <?php if(is_array($Interest) && in_array("Adventure", $Interest)) echo "checked"; ?>> Adventure
-
                             <input type="checkbox" name="interest[]" value="Beach" <?php if(is_array($Interest) && in_array("Beach", $Interest)) echo "checked"; ?>> Beach
-
                             <input type="checkbox" name="interest[]" value="Mountains" <?php if(is_array($Interest) && in_array("Mountains", $Interest)) echo "checked"; ?>> Mountains
-
                             <input type="checkbox" name="interest[]" value="Nature" <?php if(is_array($Interest) && in_array("Nature", $Interest)) echo "checked"; ?>> Nature
 
                             <p class="error" id="InterestError"><?php echo $InterestError; ?></p>
@@ -170,7 +156,7 @@ include "../../Controller/TouristRegistrationController.php";
                     <tr>
                         <td><label for="UserName">Username:</label></td>
                         <td>
-                            <input type="text" id="UserName" name="username" placeholder="4 - 15 characters" value="<?php echo htmlspecialchars($UserName); ?>">
+                            <input type="text" id="UserName" name="username" placeholder="4 - 15 characters" value="<?php echo htmlspecialchars($UserName); ?>" oninput="checkUser()">
                             <p class="error" id="UserNameError"><?php echo $UserNameError; ?></p>
                         </td>
                     </tr>

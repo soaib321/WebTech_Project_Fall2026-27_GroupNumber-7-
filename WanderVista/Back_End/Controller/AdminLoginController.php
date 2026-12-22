@@ -36,10 +36,17 @@ $Remember = is_string($RememberedUser) && validateLoginUsername($RememberedUser)
 $RegisteredUser = $_SESSION['wandervista_admin_registered_username'] ?? '';
 unset($_SESSION['wandervista_admin_registered_username']);
 
-$RegistrationMessage = $RegisteredUser !== '' ? 'Registration successful. You can now log in.' : '';
-$UserName = $RegisteredUser !== '' ? $RegisteredUser : ($Remember ? $RememberedUser : '');
-if ($RegisteredUser !== '' && $RegisteredUser !== $RememberedUser) {
-    $Remember = false;
+$RegistrationMessage = '';
+$UserName = '';
+if ($Remember) {
+    $UserName = $RememberedUser;
+}
+if ($RegisteredUser !== '') {
+    $RegistrationMessage = 'Registration successful. You can now log in.';
+    $UserName = $RegisteredUser;
+    if ($RegisteredUser !== $RememberedUser) {
+        $Remember = false;
+    }
 }
 $UsernameError = $PasswordError = $LoginError = '';
 

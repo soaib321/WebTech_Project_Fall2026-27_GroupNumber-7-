@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../Model/db.php";
+require_once __DIR__ . "/../Model/TouristDB.php";
 
 function validateName($Name)
 {
@@ -217,7 +217,50 @@ $FileError = $UserNameError = $PasswordError = $ConfirmError = "";
 
 $ResultText = "";
 
+if(isset($_POST["checkUser"]))
+    {
+        $UserName = trim($_POST["username"] ?? "");
+        $UserNameError = validateUserName($UserName);
 
+        if($UserNameError == "")
+            {
+                $db = new TouristDatabase();
+
+                if($db->userExist($UserName, ""))
+                    {
+                        $UserNameError = "UserName Already Exists";
+                    }
+            }
+
+        echo $UserNameError == ""
+            ? "<span class='success'>User Name Available</span>"
+            : $UserNameError;
+
+        exit();
+    }
+
+if(isset($_POST["checkEmail"]))
+    {
+        $Email = trim($_POST["email"] ?? "");
+        $EmailError = validateEmail($Email);
+
+        if($EmailError == "")
+            {
+                $db = new TouristDatabase();
+
+                if($db->userExist(null, $Email))
+                    {
+                        $EmailError = "Email Already Exists";
+                    }
+            }
+
+        echo $EmailError == ""
+            ? "<span class='success'>Email Available</span>"
+            : $EmailError;
+
+        exit();
+    }    
+    
 if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
     {
         $Name = trim($_POST["TouristName"] ?? "");
@@ -264,14 +307,15 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
            $PasswordError == "" && $ConfirmError == "")
             {
                 $InterestText = implode(", ", $Interest);
+                $DocumentType = null;
                 $TravelDocument = null;
 
-                $db = new Database();
+                $db = new TouristDatabase();
                 if($db->userExist($UserName, $Email))
                     {
                         $UserNameError = "Username or Email Already Exists";
                     }
-                else if($db->createuser($Name, $Age, $Email, $Phone, $Gender, $Destination, $Address, $Nationality, $InterestText, $EmergencyPhone, $TravelDocument, $UserName, $Password))
+                else if($db->createuser($Name, $Age, $Email, $Phone, $Gender, $Destination, $Address, $Nationality, $InterestText, $EmergencyPhone, $DocumentType, $TravelDocument, $UserName, $Password))
                     {
                           header("Location: TouristLogin.php");
                           exit();

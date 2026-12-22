@@ -8,6 +8,7 @@
     <title>Admin Registration | WanderVista</title>
     <link href="../Design/AdminRegistration.css" rel="stylesheet" />
     <script defer src="../JS/AdminRegistration.js"></script>
+    <script defer src="../JS/AdminCheckUser.js"></script>
 </head>
 
 <body>
@@ -29,12 +30,12 @@
                     <tr><td><label for="AdminName">Full name</label></td>
                         <td><input id="AdminName" name="AdminName" value="<?= htmlspecialchars($Name) ?>" placeholder="Enter full name" type="text" />
                             <p id="NameError"><?= htmlspecialchars($NameError) ?></p></td></tr>
-                    <tr><td><label for="AdminID">Admin ID</label></td>
-                        <td><input id="AdminID" name="AdminID" value="<?= htmlspecialchars($AdminID) ?>" placeholder="e.g. ADM-1234" type="text" />
-                            <p id="AdminIDError"><?= htmlspecialchars($AdminIDError) ?></p></td></tr>
-                    <tr><td><label for="AdminEmail">Email</label></td>
-                        <td><input id="AdminEmail" name="AdminEmail" value="<?= htmlspecialchars($Email) ?>" placeholder="name@example.com" type="email" />
-                            <p id="EmailError"><?= htmlspecialchars($EmailError) ?></p></td></tr>
+                    <tr><td><label for="admin_code">Admin ID</label></td>
+                        <td><input id="admin_code" oninput="checkAdminID('AdminRegistrationController.php')" aria-describedby="admin_codeResponse" name="AdminID" value="<?= htmlspecialchars($AdminID) ?>" placeholder="e.g. ADM-1234" type="text" />
+                            <p role="status" style="color:#b42318" id="admin_codeResponse"><?= htmlspecialchars($AdminIDError) ?></p></td></tr>
+                    <tr><td><label for="email">Email</label></td>
+                        <td><input id="email" oninput="checkEmail('AdminRegistrationController.php')" aria-describedby="emailResponse" name="AdminEmail" value="<?= htmlspecialchars($Email) ?>" placeholder="name@example.com" type="email" />
+                            <p role="status" style="color:#b42318" id="emailResponse"><?= htmlspecialchars($EmailError) ?></p></td></tr>
                     <tr><td><label for="AdminPhone">Phone</label></td>
                         <td><input id="AdminPhone" name="AdminPhone" value="<?= htmlspecialchars($Phone) ?>" placeholder="Enter 11 digits" type="text" />
                             <p id="PhoneError"><?= htmlspecialchars($PhoneError) ?></p></td></tr>
@@ -50,9 +51,9 @@
             <fieldset>
                 <legend>Sign-in details</legend>
                 <table>
-                    <tr><td><label for="UserName">Username</label></td>
-                        <td><input id="UserName" name="UserName" value="<?= htmlspecialchars($UserName) ?>" placeholder="4 - 15 characters" type="text" />
-                            <p id="UserNameError"><?= htmlspecialchars($UserNameError) ?></p></td></tr>
+                    <tr><td><label for="username">Username</label></td>
+                        <td><input id="username" oninput="checkUser('AdminRegistrationController.php')" aria-describedby="userresponse" name="UserName" value="<?= htmlspecialchars($UserName) ?>" placeholder="4 - 15 characters" type="text" />
+                            <p id="userresponse" role="status" style="color:#b42318"><?= htmlspecialchars($UserNameError) ?></p></td></tr>
                     <tr><td><label for="Password">Password</label></td>
                         <td><input id="Password" name="Password" placeholder="Choose a password" type="password" />
                             <p class="hint">At least 8 characters, including uppercase, lowercase, and a number.</p>
