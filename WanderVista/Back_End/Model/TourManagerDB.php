@@ -23,7 +23,6 @@ class TourManagerDatabase
 
         $this->conn->set_charset("utf8mb4");
 
-        // Old existing table uses full_name, while the four-role shared SQL uses name.
         $result = $this->conn->query("SHOW COLUMNS FROM tour_managers");
         $columns = array_column($result->fetch_all(MYSQLI_ASSOC), "Field");
         if(in_array("name", $columns, true))
@@ -90,7 +89,7 @@ class TourManagerDatabase
                                $username, $password)
     {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        // Name column is chosen from two known schema names, never from user input.
+       
         $sql = "INSERT INTO tour_managers
                 (`{$this->nameColumn}`, email, phone, age, gender, manager_id,
                  experience, specialty, location, available_days, username, password)
@@ -105,7 +104,7 @@ class TourManagerDatabase
         }
         catch(mysqli_sql_exception $e)
         {
-            // A concurrent registration may still violate a UNIQUE key.
+            
             if((int)$e->getCode() != 1062)
             {
                 $stmt->close();
