@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/AdminManageUserController.php';
+require_once __DIR__ . '/AdminAccess.php';
 [$db,$tabs,$type,$adminId] = adminAccess();
 $token = accountToken('profile','admins',$adminId);
 $notice = $_SESSION['profile_saved'] ?? '';
@@ -17,6 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
 if (!is_string($_POST['token'] ?? null) || !hash_equals($token,$_POST['token'])) {
     $errors['form'] = 'Your form expired. Please try again.';
     return;
+}
+if (isset($_POST['checkEmail'])) {
+    require_once __DIR__ . '/AdminUsername.php';
+    checkAdminField('admins', $db, $admin);
 }
 foreach ($fields as $key=>$label) {
     $admin[$key] = is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
@@ -36,6 +40,10 @@ try {
     $verified = $db->loginUser($admin['username'],$current);
     if (!$verified || (int)$verified['id'] !== $adminId) {
         $errors['current'] = 'Incorrect current password.';
+        return;
+    }
+    if ($db->emailExists('admins', $admin['email'], $adminId)) {
+        $errors['email'] = 'Email address already exists.';
         return;
     }
     $db->saveProfile($adminId,$admin['name'],$admin['email'],$admin['phone'],$password);

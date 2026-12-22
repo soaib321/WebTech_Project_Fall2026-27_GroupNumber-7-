@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function clearAllErrors() {
-    const errorMessages = document.querySelectorAll('p[id$="Error"]');
+    const errorMessages = document.querySelectorAll('p[id$="Error"], p[role="status"]');
 
     for (let i = 0; i < errorMessages.length; i++) {
         errorMessages[i].innerHTML = "";

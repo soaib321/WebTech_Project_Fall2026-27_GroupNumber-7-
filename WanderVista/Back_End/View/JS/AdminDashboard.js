@@ -1,23 +1,18 @@
-(() => {
-    const form = document.getElementById('accountSearch');
-    const type = form.elements.namedItem('type');
-    const search = form.elements.namedItem('q');
+function validateSearch()
+{
+    let search = document.getElementById("q");
+    search.setCustomValidity("");
 
-    function validateSearch() {
-        type.setCustomValidity(type.value ? '' : 'Choose an account type.');
-        // Empty searches list every account of the selected type.
-        search.setCustomValidity(search.value && !search.value.trim()
-            ? 'Enter a search term or clear the field to list all accounts.' : '');
+    // An empty search lists all accounts. Spaces alone are accidental.
+    if (search.value != "" && search.value.trim() == "")
+    {
+        search.setCustomValidity("Enter a search term or clear the field to list all accounts.");
     }
+}
 
-    type.addEventListener('change', validateSearch);
-    search.addEventListener('input', validateSearch);
-    form.addEventListener('submit', event => {
-        validateSearch();
-        if (!form.reportValidity()) {
-            event.preventDefault();
-            return;
-        }
-        search.value = search.value.trim();
-    });
-})();
+document.getElementById("q").oninput = validateSearch;
+document.getElementById("accountSearch").onsubmit = function()
+{
+    let search = document.getElementById("q");
+    search.value = search.value.trim();
+};

@@ -1,21 +1,17 @@
 <?php
 require_once __DIR__ . '/../../Controller/AdminDashboardController.php';
 require_once __DIR__ . '/AdminLayout.php';
-adminHeader($searchOnly ? 'Search' : 'Dashboard',$tabs,$type);
+adminHeader('Dashboard',$tabs,$type);
 ?>
-<?php if ($searchOnly): ?>
-<h2>Search Users</h2>
-<?php else: ?>
 <h2>Admin Dashboard</h2>
 <?php if ($loginMessage): ?><p role="status"><?= esc($loginMessage) ?></p><?php endif ?>
 <p><?= esc($admin['name']) ?> · <?= esc($admin['role']) ?></p>
-<?php endif ?>
 <form id="accountSearch" action="AdminManageUser.php" method="get" class="no-print">
     <fieldset>
         <legend>Find an account</legend>
         <div class="row">
             <label for="type">Account type</label>
-            <select name="type" id="type">
+            <select name="type" id="type" required>
             <?php foreach ($tabs as $key=>$label): ?>
                 <option value="<?= $key ?>"><?= $label ?></option>
             <?php endforeach ?>
@@ -28,7 +24,6 @@ adminHeader($searchOnly ? 'Search' : 'Dashboard',$tabs,$type);
         <div class="row"><span></span><div><button>Find Users</button></div></div>
     </fieldset>
 </form>
-<?php if (!$searchOnly): ?>
 <fieldset>
     <legend>Account review</legend>
     <p class="hint no-print">Select a count to view the matching accounts. Choose Review to check details and change a status.</p>
@@ -44,4 +39,4 @@ adminHeader($searchOnly ? 'Search' : 'Dashboard',$tabs,$type);
     </div>
     <?php endforeach ?>
 </fieldset>
-<?php endif; adminFooter(); ?>
+<?php adminFooter(); ?>
