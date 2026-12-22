@@ -11,7 +11,7 @@ class TourManagerDatabase
 
     public function __construct()
     {
-        // Match the shared database.sql. Fall back to the older local spelling only if needed.
+       
         try
         {
             $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
