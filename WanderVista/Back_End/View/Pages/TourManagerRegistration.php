@@ -28,7 +28,16 @@ require_once __DIR__ . "/../../Controller/TourManagerRegistrationController.php"
 <div class="container">
     <h2>Tour Manager Registration</h2>
     <p>Fill in the form to create your account.</p>
-    <form method="post" action="" onsubmit="registerManager(); if(document.getElementById('ResultText').classList.contains('validation-success')) { let days = document.querySelectorAll('input[name=days]'); for(let i = 0; i < days.length; i++) { days[i].name = 'days[]'; } return true; } return false;" onreset="clearMessages()" novalidate>
+    <form method="post" action="" onsubmit="registerManager(); 
+        if(document.getElementById('ResultText').classList.contains('validation-success')) { 
+        let days = document.querySelectorAll('input[name=days]'); 
+            for(let i = 0; i < days.length; i++) 
+        { 
+            days[i].name = 'days[]'; 
+        } 
+            return true; 
+        } 
+         return false;" onreset="clearMessages()" novalidate>
         <fieldset>
             <legend>Personal Information</legend>
             <table>
