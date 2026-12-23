@@ -2,19 +2,6 @@
 require_once __DIR__ . '/../Model/db.php';
 session_start();
 
-// Check the browser's form address before changing data.
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SERVER['HTTP_ORIGIN'])) {
-    $site = 'http://' . $_SERVER['HTTP_HOST'];
-    if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
-        $site = 'https://' . $_SERVER['HTTP_HOST'];
-    }
-    if ($_SERVER['HTTP_ORIGIN'] != $site) {
-        exit('Please submit this form from WanderVista.');
-    }
-}
-
-header('Cache-Control: no-store');
-
 // Only a logged-in Super Admin can open this page.
 $adminId = (int)($_SESSION['wandervista_admin_id'] ?? 0);
 if (!$adminId) {
